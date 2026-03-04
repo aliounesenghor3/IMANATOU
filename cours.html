@@ -1,0 +1,1289 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Cours en Ligne - IMANATOU Auto-École</title>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=DM+Serif+Display&display=swap" rel="stylesheet"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    :root {
+      --primary: #e85d04;
+      --primary-dark: #c44b00;
+      --secondary: #1a1a2e;
+      --accent: #f4d03f;
+      --danger: #e74c3c;
+      --blue: #1565c0;
+      --success: #27ae60;
+      --light-bg: #fdf6ee;
+    }
+
+    * { box-sizing: border-box; }
+    body { font-family: 'Outfit', sans-serif; background: var(--light-bg); }
+
+    /* ──── LOGIN OVERLAY ──── */
+    #loginOverlay {
+      position: fixed; inset: 0;
+      background: rgba(10,10,20,0.92);
+      backdrop-filter: blur(12px);
+      z-index: 9999;
+      display: flex; align-items: center; justify-content: center;
+    }
+    @keyframes fadeInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+    @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
+    .fade-in { animation: fadeInUp 0.5s ease both; }
+    .shake { animation: shake 0.4s ease; }
+
+    /* ──── HEADER ──── */
+    header {
+      background: white;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.08);
+      position: sticky; top: 0; z-index: 50;
+    }
+
+    /* ──── HERO BANNER ──── */
+    .hero-banner {
+      background: linear-gradient(135deg, var(--primary) 0%, #c44b00 50%, #9d3900 100%);
+      position: relative; overflow: hidden;
+    }
+    .hero-banner::before {
+      content:'';
+      position:absolute; inset:0;
+      background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* ──── NAV CHAPITRES ──── */
+    .chapitre-nav {
+      background: white;
+      border-bottom: 3px solid #f0e6d9;
+      position: sticky; top: 68px; z-index: 40;
+    }
+    .chapitre-btn {
+      padding: 10px 20px; border-radius: 999px;
+      font-weight: 600; font-size: 0.82rem;
+      cursor: pointer; transition: all 0.2s;
+      white-space: nowrap; border: none;
+    }
+    .chapitre-btn.active { background: var(--primary); color: white; }
+    .chapitre-btn:not(.active) { background: #f5ece3; color: #7a4420; }
+    .chapitre-btn:not(.active):hover { background: var(--primary); color: white; }
+
+    /* ──── CARDS ──── */
+    .section-card {
+      background: white; border-radius: 20px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.07);
+      padding: 2rem; margin-bottom: 1.5rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .section-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.12);
+    }
+
+    /* Panneau DANGER - triangle */
+    .panneau-danger-wrap {
+      position:relative; width:64px; height:58px; margin:0 auto 10px;
+    }
+    .panneau-danger-outer {
+      width:0; height:0;
+      border-left:32px solid transparent;
+      border-right:32px solid transparent;
+      border-bottom:58px solid #cc0000;
+      position:absolute; top:0; left:0;
+    }
+    .panneau-danger-inner {
+      width:0; height:0;
+      border-left:26px solid transparent;
+      border-right:26px solid transparent;
+      border-bottom:46px solid white;
+      position:absolute; top:9px; left:6px;
+    }
+    .panneau-danger-icon {
+      position:absolute; top:20px; left:0; width:64px;
+      text-align:center; font-size:18px; line-height:1;
+    }
+
+    /* Panneau INTERDICTION */
+    .panneau-interdit {
+      width:60px; height:60px; border-radius:50%;
+      border:5px solid #cc0000;
+      background: white;
+      display:flex; align-items:center; justify-content:center;
+      font-size:22px; margin:0 auto 10px;
+      position:relative;
+    }
+    .panneau-interdit::after {
+      content:''; position:absolute;
+      width:82%; height:5px;
+      background:#cc0000; border-radius:3px;
+      transform:rotate(-45deg);
+    }
+
+    /* Panneau OBLIGATION */
+    .panneau-oblig {
+      width:62px; height:62px; border-radius:50%;
+      background:#1565c0;
+      display:flex; align-items:center; justify-content:center;
+      font-size:24px; color:white; margin:0 auto 10px;
+      border:4px solid #90caf9;
+    }
+
+    /* Panneau INDICATION */
+    .panneau-indic {
+      width:62px; height:62px;
+      background:#1565c0;
+      display:flex; align-items:center; justify-content:center;
+      font-size:22px; color:white; margin:0 auto 10px;
+      border:4px solid #90caf9; border-radius:6px;
+    }
+
+    /* STOP */
+    .panneau-stop {
+      width:60px; height:60px;
+      clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+      background:#cc0000;
+      display:flex; align-items:center; justify-content:center;
+      font-size:11px; color:white; font-weight:900;
+      margin:0 auto 10px; letter-spacing:1px;
+    }
+
+    /* Cedez */
+    .panneau-cedez {
+      width:0; height:0;
+      border-left:34px solid transparent;
+      border-right:34px solid transparent;
+      border-top:60px solid #cc0000;
+      position:relative; margin:0 auto 10px;
+    }
+    .panneau-cedez::before {
+      content:'';
+      width:0; height:0;
+      border-left:28px solid transparent;
+      border-right:28px solid transparent;
+      border-top:50px solid white;
+      position:absolute; top:-58px; left:-28px;
+    }
+    .panneau-cedez-text {
+      position:absolute; top:-48px; left:-34px;
+      width:68px; text-align:center;
+      font-size:7px; font-weight:900; color:#cc0000; line-height:1;
+    }
+
+    /* Balises */
+    .balise-card {
+      background:#f8f4ef; border-radius:12px;
+      padding:12px 16px; display:flex; align-items:center; gap:12px;
+    }
+
+    /* Tableau récap */
+    .recap-table th { background: linear-gradient(90deg, var(--primary), var(--primary-dark)); color:white; padding:12px 16px; font-weight:700; }
+    .recap-table td { padding:12px 16px; border-bottom:1px solid #f0e6d9; }
+    .recap-table tr:hover td { background:#fdf0e6; }
+
+    /* Vitesse badge */
+    .vitesse-badge {
+      display:inline-block; padding:4px 12px; border-radius:999px;
+      font-weight:800; font-size:0.9rem;
+    }
+
+    /* P.A.S. */
+    .pas-card {
+      border-radius:16px; padding:2rem; text-align:center;
+    }
+
+    /* Feux */
+    .feu-row {
+      display:flex; align-items:flex-start; gap:16px;
+      padding:14px 20px; border-radius:14px; margin-bottom:10px;
+    }
+    .feu-icon {
+      width:52px; height:52px; border-radius:50%;
+      display:flex; align-items:center; justify-content:center;
+      font-size:20px; flex-shrink:0;
+    }
+
+    /* Priority hierarchy */
+    .priority-step {
+      display:flex; align-items:center; gap:16px;
+      padding:16px 20px; border-radius:14px; margin-bottom:12px;
+      border-left:5px solid var(--primary);
+    }
+    .priority-num {
+      width:40px; height:40px; border-radius:50%;
+      background:var(--primary); color:white;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; font-size:1.1rem; flex-shrink:0;
+    }
+
+    /* Lignes au sol */
+    .ligne-card {
+      border-radius:12px; padding:16px 20px;
+      display:grid; grid-template-columns:100px 1fr; gap:16px; align-items:center;
+    }
+
+    .section-title {
+      display:flex; align-items:center; gap:14px; margin-bottom:1.5rem;
+    }
+    .section-num {
+      width:48px; height:48px; border-radius:14px;
+      background: var(--primary); color:white;
+      display:flex; align-items:center; justify-content:center;
+      font-weight:800; font-size:1.3rem; flex-shrink:0;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width:8px; height:8px; }
+    ::-webkit-scrollbar-track { background:#f1ece7; }
+    ::-webkit-scrollbar-thumb { background:var(--primary); border-radius:4px; }
+
+    /* Smooth scroll */
+    html { scroll-behavior: smooth; }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     OVERLAY DE CONNEXION
+══════════════════════════════════ -->
+<div id="loginOverlay">
+  <div style="background:white;border-radius:28px;padding:2.5rem;max-width:420px;width:90%;text-align:center;">
+    <div style="background:linear-gradient(135deg,#e85d04,#c44b00);width:72px;height:72px;border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:2rem;">🔐</div>
+    <h2 style="font-size:1.8rem;font-weight:800;color:#1a1a2e;margin-bottom:6px;">Espace Candidats</h2>
+    <p style="color:#888;margin-bottom:1.5rem;font-size:0.9rem;">Entrez votre code d'accès pour accéder aux cours</p>
+    <div id="loginError" style="display:none;background:#fff0f0;border:2px solid #ffcccc;border-radius:12px;padding:12px;margin-bottom:1rem;color:#c0392b;font-weight:600;">❌ Code incorrect. Veuillez réessayer.</div>
+    <input type="password" id="codeInput" placeholder="Code d'accès..."
+      style="width:100%;border:2px solid #eee;border-radius:12px;padding:14px;font-size:1.1rem;text-align:center;letter-spacing:4px;outline:none;font-family:inherit;transition:border 0.2s;"
+      onkeydown="if(event.key==='Enter') verifierCode()"
+      onfocus="this.style.borderColor='#e85d04'" onblur="this.style.borderColor='#eee'"/>
+    <button onclick="verifierCode()"
+      style="margin-top:14px;width:100%;background:linear-gradient(135deg,#e85d04,#c44b00);color:white;padding:14px;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity 0.2s;"
+      onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+      Accéder aux Cours 🚀
+    </button>
+    <p style="margin-top:1rem;color:#aaa;font-size:0.82rem;">Pas encore inscrit ? <a href="contact.html" style="color:#e85d04;font-weight:600;">Inscrivez-vous ici</a></p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     HEADER
+══════════════════════════════════ -->
+<header>
+  <div style="max-width:1200px;margin:0 auto;padding:12px 20px;display:flex;justify-content:space-between;align-items:center;">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <div style="background:linear-gradient(135deg,#e85d04,#c44b00);width:46px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;">🚗</div>
+      <div>
+        <a href="index.html" style="text-decoration:none;">
+          <div style="font-size:1.3rem;font-weight:800;color:#1a1a2e;">IMANATOU</div>
+          <div style="font-size:0.7rem;color:#999;">Auto-École</div>
+        </a>
+      </div>
+    </div>
+    <nav style="display:flex;gap:20px;" class="hidden md:flex">
+      <a href="index.html" style="text-decoration:none;color:#555;font-weight:600;font-size:0.88rem;">Accueil</a>
+      <a href="a-propos.html" style="text-decoration:none;color:#555;font-weight:600;font-size:0.88rem;">À propos</a>
+      <a href="tarifs.html" style="text-decoration:none;color:#555;font-weight:600;font-size:0.88rem;">Tarifs</a>
+      <a href="cours.html" style="text-decoration:none;color:#e85d04;font-weight:700;font-size:0.88rem;border-bottom:2px solid #e85d04;padding-bottom:2px;">Cours</a>
+      <a href="examen.html" style="text-decoration:none;color:#555;font-weight:600;font-size:0.88rem;">Examen</a>
+      <a href="contact.html" style="text-decoration:none;color:#555;font-weight:600;font-size:0.88rem;">Contact</a>
+    </nav>
+    <div style="display:flex;gap:10px;align-items:center;">
+      <button onclick="seDeconnecter()" style="background:#f5ece3;border:none;padding:8px 14px;border-radius:8px;font-weight:600;font-size:0.8rem;cursor:pointer;font-family:inherit;">🔓 Déconnexion</button>
+      <a href="https://wa.me/221789273256" target="_blank" style="background:#25d366;color:white;padding:8px 14px;border-radius:8px;font-weight:700;font-size:0.8rem;text-decoration:none;">📱 WhatsApp</a>
+    </div>
+  </div>
+</header>
+
+<!-- ══════════════════════════════════
+     HERO
+══════════════════════════════════ -->
+<section class="hero-banner" style="padding:60px 20px; text-align:center;">
+  <div style="position:relative;z-index:1;">
+    <div style="font-size:3rem;margin-bottom:12px;">📚</div>
+    <h1 style="font-size:clamp(1.8rem,5vw,3rem);font-weight:900;color:white;margin-bottom:10px;letter-spacing:-1px;">Cours de Code de la Route</h1>
+    <p style="color:#ffd9bc;font-size:1.05rem;max-width:540px;margin:0 auto;">Formation complète basée sur le programme officiel — Apprenez à votre rythme</p>
+    <div style="margin-top:24px;display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+      <span style="background:rgba(255,255,255,0.18);color:white;padding:6px 16px;border-radius:999px;font-size:0.82rem;font-weight:600;">6 Chapitres</span>
+      <span style="background:rgba(255,255,255,0.18);color:white;padding:6px 16px;border-radius:999px;font-size:0.82rem;font-weight:600;">+30 Types de panneaux</span>
+      <span style="background:rgba(255,255,255,0.18);color:white;padding:6px 16px;border-radius:999px;font-size:0.82rem;font-weight:600;">Exercices d'application</span>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════
+     NAV CHAPITRES
+══════════════════════════════════ -->
+<div class="chapitre-nav">
+  <div style="max-width:1200px;margin:0 auto;padding:10px 20px;overflow-x:auto;display:flex;gap:8px;">
+    <button class="chapitre-btn active" id="btn-panneaux" onclick="allerChapitre('panneaux')">🚦 Ch.1 — Panneaux</button>
+    <button class="chapitre-btn" id="btn-horizontal" onclick="allerChapitre('horizontal')">🛣️ Ch.2 — Marquage sol</button>
+    <button class="chapitre-btn" id="btn-feux" onclick="allerChapitre('feux')">💡 Ch.3 — Feux véhicule</button>
+    <button class="chapitre-btn" id="btn-arret" onclick="allerChapitre('arret')">🅿️ Ch.4 — Arrêt & Stat.</button>
+    <button class="chapitre-btn" id="btn-depassement" onclick="allerChapitre('depassement')">🏎️ Ch.5 — Dépassement</button>
+    <button class="chapitre-btn" id="btn-priorites" onclick="allerChapitre('priorites')">⚖️ Ch.6 — Priorités</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     CONTENU PRINCIPAL
+══════════════════════════════════ -->
+<div style="max-width:1200px;margin:0 auto;padding:40px 20px;">
+
+  <!-- ══════ SECTION PDF INTÉGRÉ ══════ -->
+  <div style="margin-bottom:48px;">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:20px;">
+      <div style="width:48px;height:48px;border-radius:14px;background:linear-gradient(135deg,#e85d04,#c44b00);display:flex;align-items:center;justify-content:center;font-size:1.4rem;color:white;flex-shrink:0;">📄</div>
+      <div>
+        <h2 style="font-size:1.6rem;font-weight:800;color:#1a1a2e;margin:0;">Cours Officiel — Document PDF</h2>
+        <p style="color:#888;margin:4px 0 0;font-size:0.88rem;">Support de cours complet par M. Ousmane Ndao — Feuilletez directement ici</p>
+      </div>
+    </div>
+
+    <!-- Barre d'outils PDF -->
+    <div style="background:white;border-radius:16px 16px 0 0;padding:14px 20px;display:flex;align-items:center;justify-content:between;gap:12px;border-bottom:2px solid #f0e6d9;box-shadow:0 2px 12px rgba(0,0,0,0.06);flex-wrap:wrap;">
+      <div style="display:flex;align-items:center;gap:10px;flex:1;">
+        <span style="font-size:1.3rem;">📕</span>
+        <div>
+          <p style="font-weight:700;color:#1a1a2e;margin:0;font-size:0.9rem;">Code de la Route — IMANATOU</p>
+          <p style="color:#aaa;margin:0;font-size:0.75rem;">M. Ousmane Ndao &nbsp;·&nbsp; 37 pages &nbsp;·&nbsp; PDF</p>
+        </div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button onclick="document.getElementById('pdfViewer').requestFullscreen()" style="background:#f5ece3;border:none;padding:8px 14px;border-radius:8px;font-weight:600;font-size:0.8rem;cursor:pointer;font-family:inherit;color:#c44b00;display:flex;align-items:center;gap:6px;">
+          ⛶ Plein écran
+        </button>
+        <a href="cdr.pdf" download="Code_de_la_Route_IMANATOU.pdf" style="background:linear-gradient(135deg,#e85d04,#c44b00);color:white;padding:8px 16px;border-radius:8px;font-weight:700;font-size:0.8rem;text-decoration:none;display:flex;align-items:center;gap:6px;">
+          ⬇ Télécharger
+        </a>
+      </div>
+    </div>
+
+    <!-- Visualiseur PDF -->
+    <div style="position:relative;background:#404040;border-radius:0 0 16px 16px;overflow:hidden;box-shadow:0 8px 32px rgba(0,0,0,0.15);">
+      <iframe
+        id="pdfViewer"
+        src="cdr.pdf#toolbar=1&navpanes=1&scrollbar=1&view=FitH"
+        style="width:100%;height:820px;border:none;display:block;"
+        title="Code de la Route - IMANATOU"
+      ></iframe>
+
+      <!-- Fallback si le PDF ne charge pas -->
+      <div id="pdfFallback" style="display:none;padding:60px 30px;text-align:center;color:white;">
+        <div style="font-size:3rem;margin-bottom:16px;">📄</div>
+        <h3 style="font-weight:800;margin-bottom:10px;">Le PDF ne s'affiche pas dans votre navigateur</h3>
+        <p style="color:#ccc;margin-bottom:24px;font-size:0.9rem;">Certains navigateurs mobiles ou paramètres de sécurité bloquent l'affichage inline des PDF.</p>
+        <a href="cdr.pdf" target="_blank" style="background:#e85d04;color:white;padding:14px 28px;border-radius:10px;font-weight:700;text-decoration:none;display:inline-block;margin-right:10px;">
+          📂 Ouvrir dans un nouvel onglet
+        </a>
+        <a href="cdr.pdf" download style="background:rgba(255,255,255,0.15);color:white;padding:14px 28px;border-radius:10px;font-weight:700;text-decoration:none;display:inline-block;">
+          ⬇ Télécharger
+        </a>
+      </div>
+    </div>
+
+    <!-- Note -->
+    <div style="background:#fffbea;border-radius:12px;padding:14px 18px;margin-top:12px;border:1px solid #ffe082;display:flex;align-items:flex-start;gap:10px;">
+      <span style="font-size:1.2rem;flex-shrink:0;">💡</span>
+      <p style="color:#7a5c00;font-size:0.84rem;margin:0;line-height:1.6;">
+        <strong>Conseil :</strong> Placez le fichier <code style="background:#fff0b3;padding:2px 6px;border-radius:4px;">cdr.pdf</code> dans le même dossier que cette page <code style="background:#fff0b3;padding:2px 6px;border-radius:4px;">cours.html</code> pour que le visualiseur fonctionne. Vous pouvez aussi l'ouvrir dans un nouvel onglet ou le télécharger via les boutons ci-dessus.
+      </p>
+    </div>
+  </div>
+
+  <hr style="border:none;border-top:2px solid #f0e6d9;margin-bottom:40px;"/>
+
+
+  <!-- ─────────────────────────────
+       CHAPITRE 1 : PANNEAUX
+  ───────────────────────────────── -->
+  <section id="chapitre-panneaux" class="mb-16 fade-in">
+
+    <div class="section-title">
+      <div class="section-num">1</div>
+      <div>
+        <h2 style="font-size:1.9rem;font-weight:800;color:#1a1a2e;margin:0;">Chapitre I — Signalisation Verticale</h2>
+        <p style="color:#888;margin:4px 0 0;font-size:0.9rem;">Les panneaux et balises — reconnaître, comprendre, obéir</p>
+      </div>
+    </div>
+
+    <!-- Intro définition -->
+    <div class="section-card" style="border-left:5px solid var(--primary);">
+      <h3 style="font-weight:800;color:var(--primary);font-size:1.1rem;margin-bottom:10px;">📖 Définition du Code de la Route</h3>
+      <p style="color:#444;line-height:1.8;">Le code de la route est un ensemble de lois et règlements visant à réguler l'utilisation des voies publiques (trottoirs, chaussées, autoroutes…) par les piétons, cyclistes, automobilistes et routiers. Il incite les conducteurs à adopter les bonnes règles de civisme au quotidien.</p>
+      <div style="margin-top:14px;padding:14px 18px;background:#fff0e8;border-radius:12px;border:1px solid #ffd4b2;">
+        <p style="font-weight:700;color:#c44b00;margin:0 0 6px;">⚠️ Sanctions pour conduite sans permis :</p>
+        <p style="color:#555;margin:0;">Emprisonnement de <strong>6 mois à 2 ans</strong> et amende de <strong>20 000 F à 500 000 F CFA</strong>. Les mêmes peines s'appliquent à celui qui confie son véhicule à une personne sans permis.</p>
+      </div>
+    </div>
+
+    <!-- Résumé 4 types -->
+    <div class="section-card">
+      <h3 style="font-weight:800;color:#1a1a2e;font-size:1.2rem;margin-bottom:16px;">📋 Les 4 Types de Panneaux</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;">
+        <div style="background:#fff5f5;border:2px solid #ffcccc;border-radius:14px;padding:18px;text-align:center;">
+          <div style="font-size:0.75rem;font-weight:700;color:#cc0000;letter-spacing:2px;margin-bottom:8px;">FORME TRIANGULAIRE</div>
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">⚠</div></div>
+          <h4 style="font-weight:800;color:#cc0000;">DANGER</h4>
+          <p style="font-size:0.82rem;color:#666;margin:6px 0 0;">Fond blanc, bordure rouge. Annonce un danger <strong>50 m</strong> en ville, <strong>150 m</strong> hors agglomération.</p>
+        </div>
+        <div style="background:#fff5f5;border:2px solid #ffcccc;border-radius:14px;padding:18px;text-align:center;">
+          <div style="font-size:0.75rem;font-weight:700;color:#cc0000;letter-spacing:2px;margin-bottom:8px;">FORME RONDE</div>
+          <div class="panneau-interdit" style="width:60px;height:60px;margin:0 auto 10px;"><span style="font-size:18px;">🅿</span></div>
+          <h4 style="font-weight:800;color:#cc0000;">INTERDICTION</h4>
+          <p style="font-size:0.82rem;color:#666;margin:6px 0 0;">Fond blanc, bordure rouge + barre oblique. Interdit formellement une action.</p>
+        </div>
+        <div style="background:#e8f0fe;border:2px solid #90caf9;border-radius:14px;padding:18px;text-align:center;">
+          <div style="font-size:0.75rem;font-weight:700;color:#1565c0;letter-spacing:2px;margin-bottom:8px;">FORME RONDE</div>
+          <div class="panneau-oblig" style="width:60px;height:60px;margin:0 auto 10px;"><span>↑</span></div>
+          <h4 style="font-weight:800;color:#1565c0;">OBLIGATION</h4>
+          <p style="font-size:0.82rem;color:#666;margin:6px 0 0;">Fond bleu, symbole blanc. Impose une obligation à respecter absolument.</p>
+        </div>
+        <div style="background:#e8f0fe;border:2px solid #90caf9;border-radius:14px;padding:18px;text-align:center;">
+          <div style="font-size:0.75rem;font-weight:700;color:#1565c0;letter-spacing:2px;margin-bottom:8px;">FORME CARRÉE/RECT.</div>
+          <div class="panneau-indic" style="width:60px;height:60px;margin:0 auto 10px;"><span>ℹ</span></div>
+          <h4 style="font-weight:800;color:#1565c0;">INDICATION</h4>
+          <p style="font-size:0.82rem;color:#666;margin:6px 0 0;">Fond bleu ou blanc. Donne des informations utiles au conducteur.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panneaux de danger détaillés -->
+    <div class="section-card">
+      <h3 style="font-weight:800;color:#cc0000;font-size:1.2rem;margin-bottom:8px;">⚠️ 1. Panneaux de Danger — Détail complet</h3>
+      <div style="background:#fff5f5;border-radius:12px;padding:14px 18px;margin-bottom:18px;border-left:4px solid #cc0000;">
+        <p style="margin:0;color:#555;line-height:1.7;"><strong>Rappel :</strong> Ces panneaux sont placés <strong>50 m avant le danger en agglomération</strong> et <strong>150 m avant hors agglomération</strong>. Le conducteur doit ralentir et rester vigilant à leur approche.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;">
+        <!-- Generate danger panneaux -->
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">↪️</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Virage à droite</p><p style="font-size:0.75rem;color:#888;margin:0;">Danger : virage serré à droite</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">↩️</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Virage à gauche</p><p style="font-size:0.75rem;color:#888;margin:0;">Danger : virage serré à gauche</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">🐌</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Cassis / Dos d'âne</p><p style="font-size:0.75rem;color:#888;margin:0;">Déformation de la chaussée</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">🚸</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Endroit fréquenté par les enfants</p><p style="font-size:0.75rem;color:#888;margin:0;">École, aire de jeux à proximité</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">🚶</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Passage pour piétons</p><p style="font-size:0.75rem;color:#888;margin:0;">Signal d'annonce de passage piéton</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">🦌</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Passage d'animaux sauvages</p><p style="font-size:0.75rem;color:#888;margin:0;">Cerfs, sangliers, renards…</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">🐄</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Passage d'animaux domestiques</p><p style="font-size:0.75rem;color:#888;margin:0;">Vaches, moutons, chevaux…</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">🏇</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Passage de cavaliers</p><p style="font-size:0.75rem;color:#888;margin:0;">Traversée de chevaux montés</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">🚂</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Passage à niveau sans barrière</p><p style="font-size:0.75rem;color:#888;margin:0;">Traversée de voie ferrée sans barrière</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">🚃</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Traversée de tramways</p><p style="font-size:0.75rem;color:#888;margin:0;">Voies de tramway traversant la route</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">🚵</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Débouché de cyclistes</p><p style="font-size:0.75rem;color:#888;margin:0;">Venant de droite ou de gauche</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">💨</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Vent latéral violent</p><p style="font-size:0.75rem;color:#888;margin:0;">Risque de rafales latérales</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">⛰️</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Descente dangereuse</p><p style="font-size:0.75rem;color:#888;margin:0;">Ex: 10% = descente de 10m / 100m parcourus</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">🪨</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Chute de pierres</p><p style="font-size:0.75rem;color:#888;margin:0;">Risque de pierres sur la chaussée</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">🌊</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Débouché sur quai/berge</p><p style="font-size:0.75rem;color:#888;margin:0;">Risque de chute dans l'eau</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">🚥</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Annonce de feux tricolores</p><p style="font-size:0.75rem;color:#888;margin:0;">Feux de signalisation à venir</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">↕️</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Circulation dans les 2 sens</p><p style="font-size:0.75rem;color:#888;margin:0;">À partir du panneau, double sens</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffe0e0;">
+          <div class="panneau-danger-wrap"><div class="panneau-danger-outer"></div><div class="panneau-danger-inner"></div><div class="panneau-danger-icon">❓</div></div>
+          <p style="font-weight:700;color:#1a1a2e;font-size:0.85rem;margin:0 0 4px;">Autres dangers</p><p style="font-size:0.75rem;color:#888;margin:0;">Danger sans symbole spécifique</p>
+        </div>
+      </div>
+
+      <!-- Note signalisation temporaire -->
+      <div style="margin-top:18px;background:#fffbea;border-radius:12px;padding:16px 20px;border:1px solid #ffe082;">
+        <p style="font-weight:700;color:#b7770d;margin:0 0 6px;">📌 Signalisation Temporaire (fond JAUNE)</p>
+        <p style="color:#555;margin:0;font-size:0.88rem;">Les panneaux temporaires ont le même format que les panneaux de danger mais avec un <strong>fond jaune</strong>. Ils signalent des dangers passagers : travaux, bouchon, accident, chaussée glissante provisoire, projection de gravillons, etc.</p>
+      </div>
+    </div>
+
+    <!-- Panneaux d'obligation -->
+    <div class="section-card">
+      <h3 style="font-weight:800;color:#1565c0;font-size:1.2rem;margin-bottom:8px;">🔵 2. Panneaux d'Obligation</h3>
+      <div style="background:#e8f0fe;border-radius:12px;padding:14px 18px;margin-bottom:18px;border-left:4px solid #1565c0;">
+        <p style="margin:0;color:#1a3a6e;line-height:1.7;">Ces panneaux <strong>imposent</strong> une direction, une vitesse minimale ou une voie à suivre. Ils prennent effet <strong>à l'endroit même</strong> où ils sont placés.</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;">
+        <div style="background:#f0f4ff;border-radius:12px;padding:16px;text-align:center;border:1px solid #c5d8ff;">
+          <div class="panneau-oblig">→</div>
+          <p style="font-weight:700;font-size:0.85rem;margin:0 0 4px;">Tourner à droite</p><p style="font-size:0.75rem;color:#888;margin:0;">Avant le panneau</p>
+        </div>
+        <div style="background:#f0f4ff;border-radius:12px;padding:16px;text-align:center;border:1px solid #c5d8ff;">
+          <div class="panneau-oblig">←</div>
+          <p style="font-weight:700;font-size:0.85rem;margin:0 0 4px;">Tourner à gauche</p><p style="font-size:0.75rem;color:#888;margin:0;">Avant le panneau</p>
+        </div>
+        <div style="background:#f0f4ff;border-radius:12px;padding:16px;text-align:center;border:1px solid #c5d8ff;">
+          <div class="panneau-oblig">↑</div>
+          <p style="font-weight:700;font-size:0.85rem;margin:0 0 4px;">Tout droit obligatoire</p><p style="font-size:0.75rem;color:#888;margin:0;">Prochaine intersection</p>
+        </div>
+        <div style="background:#f0f4ff;border-radius:12px;padding:16px;text-align:center;border:1px solid #c5d8ff;">
+          <div class="panneau-oblig" style="font-size:14px;font-weight:900;">30</div>
+          <p style="font-weight:700;font-size:0.85rem;margin:0 0 4px;">Vitesse minimale 30</p><p style="font-size:0.75rem;color:#888;margin:0;">Ne pas rouler en dessous</p>
+        </div>
+        <div style="background:#f0f4ff;border-radius:12px;padding:16px;text-align:center;border:1px solid #c5d8ff;">
+          <div class="panneau-oblig">🚴</div>
+          <p style="font-weight:700;font-size:0.85rem;margin:0 0 4px;">Piste cyclable obligatoire</p><p style="font-size:0.75rem;color:#888;margin:0;">Les vélos doivent l'utiliser</p>
+        </div>
+        <div style="background:#f0f4ff;border-radius:12px;padding:16px;text-align:center;border:1px solid #c5d8ff;">
+          <div class="panneau-oblig">🚶</div>
+          <p style="font-weight:700;font-size:0.85rem;margin:0 0 4px;">Chemin pour piétons</p><p style="font-size:0.75rem;color:#888;margin:0;">Réservé aux piétons</p>
+        </div>
+        <div style="background:#f0f4ff;border-radius:12px;padding:16px;text-align:center;border:1px solid #c5d8ff;">
+          <div class="panneau-oblig">⛓️</div>
+          <p style="font-weight:700;font-size:0.85rem;margin:0 0 4px;">Chaînes à neige obligatoires</p><p style="font-size:0.75rem;color:#888;margin:0;">Sur au moins 2 roues motrices</p>
+        </div>
+        <div style="background:#f0f4ff;border-radius:12px;padding:16px;text-align:center;border:1px solid #c5d8ff;">
+          <div class="panneau-oblig">🚌</div>
+          <p style="font-weight:700;font-size:0.85rem;margin:0 0 4px;">Voie réservée aux bus</p><p style="font-size:0.75rem;color:#888;margin:0;">Véhicules de transport commun</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panneaux d'interdiction -->
+    <div class="section-card">
+      <h3 style="font-weight:800;color:#cc0000;font-size:1.2rem;margin-bottom:8px;">🚫 3. Panneaux d'Interdiction</h3>
+      <div style="background:#fff0f0;border-radius:12px;padding:14px 18px;margin-bottom:18px;border-left:4px solid #cc0000;">
+        <p style="margin:0;color:#6b0000;line-height:1.7;">Ces panneaux <strong>interdisent une action</strong> à partir de l'endroit où ils sont placés. Ils prennent effet <strong>immédiatement</strong> (sauf panonceau de distance précisant une portée).</p>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(175px,1fr));gap:12px;">
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffcccc;">
+          <div class="panneau-interdit"><span style="font-size:16px;">↩</span></div>
+          <p style="font-weight:700;font-size:0.85rem;margin:0 0 4px;">Demi-tour interdit</p><p style="font-size:0.75rem;color:#888;margin:0;">Jusqu'à la prochaine intersection</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffcccc;">
+          <div class="panneau-interdit"><span style="font-size:16px;">↪</span></div>
+          <p style="font-weight:700;font-size:0.85rem;margin:0 0 4px;">Tourner à droite interdit</p><p style="font-size:0.75rem;color:#888;margin:0;">À la prochaine intersection</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffcccc;">
+          <div class="panneau-interdit"><span style="font-size:16px;">↩</span></div>
+          <p style="font-weight:700;font-size:0.85rem;margin:0 0 4px;">Tourner à gauche interdit</p><p style="font-size:0.75rem;color:#888;margin:0;">À la prochaine intersection</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffcccc;">
+          <div class="panneau-interdit"><span style="font-size:16px;">🅿</span></div>
+          <p style="font-weight:700;font-size:0.85rem;margin:0 0 4px;">Stationnement interdit</p><p style="font-size:0.75rem;color:#888;margin:0;">Ne pas se garer</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffcccc;">
+          <div class="panneau-interdit"><span style="font-size:16px;font-weight:900;">—</span></div>
+          <p style="font-weight:700;font-size:0.85rem;margin:0 0 4px;">Sens interdit</p><p style="font-size:0.75rem;color:#888;margin:0;">À tout véhicule</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffcccc;">
+          <div class="panneau-interdit"><span style="font-size:16px;">🚴</span></div>
+          <p style="font-weight:700;font-size:0.85rem;margin:0 0 4px;">Accès interdit aux cycles</p><p style="font-size:0.75rem;color:#888;margin:0;">Vélos et bicyclettes</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffcccc;">
+          <div class="panneau-interdit"><span style="font-size:14px;font-weight:800;">50</span></div>
+          <p style="font-weight:700;font-size:0.85rem;margin:0 0 4px;">Limitation de vitesse</p><p style="font-size:0.75rem;color:#888;margin:0;">Interdiction de dépasser la vitesse indiquée</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffcccc;">
+          <div class="panneau-interdit"><span style="font-size:16px;">🚌</span></div>
+          <p style="font-weight:700;font-size:0.85rem;margin:0 0 4px;">Accès interdit aux bus</p><p style="font-size:0.75rem;color:#888;margin:0;">Véhicules de transport en commun</p>
+        </div>
+        <div style="background:#fafafa;border-radius:12px;padding:16px;text-align:center;border:1px solid #ffcccc;">
+          <div class="panneau-interdit"><span style="font-size:16px;">🚗🚗</span></div>
+          <p style="font-weight:700;font-size:0.85rem;margin:0 0 4px;">Interdiction de dépasser</p><p style="font-size:0.75rem;color:#888;margin:0;">Pour tous véhicules à moteur</p>
+        </div>
+      </div>
+
+      <!-- Panneaux spéciaux -->
+      <div style="margin-top:20px;">
+        <h4 style="font-weight:800;color:#1a1a2e;margin-bottom:12px;">Panneaux Spéciaux de Priorité</h4>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;">
+          <div style="background:#fff5f5;border-radius:14px;padding:20px;text-align:center;border:2px solid #ffcccc;">
+            <div class="panneau-stop" style="width:64px;height:64px;font-size:12px;">STOP</div>
+            <h4 style="font-weight:800;color:#cc0000;margin:0 0 8px;">STOP</h4>
+            <p style="font-size:0.82rem;color:#555;margin:0;line-height:1.6;">Octogone rouge. Arrêt <strong>OBLIGATOIRE et TOTAL</strong> même s'il n'y a aucun véhicule. Le pied doit toucher le sol.</p>
+          </div>
+          <div style="background:#fff5f5;border-radius:14px;padding:20px;text-align:center;border:2px solid #ffcccc;">
+            <div style="position:relative;width:68px;height:60px;margin:0 auto 10px;">
+              <div class="panneau-cedez"></div>
+              <span class="panneau-cedez-text">CÉDEZ</span>
+            </div>
+            <h4 style="font-weight:800;color:#cc0000;margin:0 0 8px;">Cédez le passage</h4>
+            <p style="font-size:0.82rem;color:#555;margin:0;line-height:1.6;">Triangle pointe en bas. Céder le passage aux véhicules sur la voie principale. Arrêt non obligatoire si la voie est libre.</p>
+          </div>
+          <div style="background:#fffde7;border-radius:14px;padding:20px;text-align:center;border:2px solid #ffe082;">
+            <div style="width:60px;height:60px;background:#f4d03f;transform:rotate(45deg);margin:0 auto 14px;border-radius:6px;display:flex;align-items:center;justify-content:center;">
+              <span style="transform:rotate(-45deg);font-size:20px;">⭐</span>
+            </div>
+            <h4 style="font-weight:800;color:#b7770d;margin:0 0 8px;">Route prioritaire</h4>
+            <p style="font-size:0.82rem;color:#555;margin:0;line-height:1.6;">Losange jaune. Vous êtes sur une voie prioritaire. Les autres usagers doivent vous céder le passage à chaque intersection.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Panneaux d'indication -->
+    <div class="section-card">
+      <h3 style="font-weight:800;color:#1565c0;font-size:1.2rem;margin-bottom:8px;">ℹ️ 4. Panneaux d'Indication</h3>
+      <p style="color:#555;margin-bottom:16px;">Ils portent à la connaissance des usagers des informations utiles en termes de sécurité et de confort. Deux catégories :</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px;">
+        <div style="background:#e8f0fe;border-radius:12px;padding:16px;border:1px solid #90caf9;">
+          <p style="font-weight:700;color:#1565c0;margin:0 0 6px;">📘 Indications utiles (fond bleu ou blanc)</p>
+          <p style="font-size:0.84rem;color:#444;margin:0;line-height:1.7;">Impasse, sens unique, vitesse conseillée, hôpital, station de taxis, arrêt de bus, parking, route à accès réglementé, emplacement d'arrêt d'urgence, créneau de dépassement…</p>
+        </div>
+        <div style="background:#f3e5f5;border-radius:12px;padding:16px;border:1px solid #ce93d8;">
+          <p style="font-weight:700;color:#7b1fa2;margin:0 0 6px;">🟣 Services (fond blanc/bleu)</p>
+          <p style="font-size:0.84rem;color:#444;margin:0;line-height:1.7;">Toilettes, hôtel/motel, jeux d'enfants, poste de dépannage, distributeur de billets, station de gonflage, chambre d'hôtes, poste de carburant, fréquence radio routière, issue de secours…</p>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:10px;">
+        <div style="background:#f0f4ff;border-radius:10px;padding:12px;text-align:center;border:1px solid #c5d8ff;">
+          <div class="panneau-indic" style="width:52px;height:52px;font-size:14px;font-weight:800;margin:0 auto 8px;">H</div>
+          <p style="font-weight:700;font-size:0.8rem;margin:0;">Hôpital</p>
+        </div>
+        <div style="background:#f0f4ff;border-radius:10px;padding:12px;text-align:center;border:1px solid #c5d8ff;">
+          <div class="panneau-indic" style="width:52px;height:52px;font-size:14px;font-weight:800;margin:0 auto 8px;">P</div>
+          <p style="font-weight:700;font-size:0.8rem;margin:0;">Parking</p>
+        </div>
+        <div style="background:#f0f4ff;border-radius:10px;padding:12px;text-align:center;border:1px solid #c5d8ff;">
+          <div class="panneau-indic" style="width:52px;height:52px;font-size:18px;margin:0 auto 8px;">🚌</div>
+          <p style="font-weight:700;font-size:0.8rem;margin:0;">Arrêt d'autobus</p>
+        </div>
+        <div style="background:#f0f4ff;border-radius:10px;padding:12px;text-align:center;border:1px solid #c5d8ff;">
+          <div class="panneau-indic" style="width:52px;height:52px;font-size:18px;margin:0 auto 8px;">➕</div>
+          <p style="font-weight:700;font-size:0.8rem;margin:0;">Poste de secours</p>
+        </div>
+        <div style="background:#f0f4ff;border-radius:10px;padding:12px;text-align:center;border:1px solid #c5d8ff;">
+          <div class="panneau-indic" style="width:52px;height:52px;font-size:18px;margin:0 auto 8px;">⛽</div>
+          <p style="font-weight:700;font-size:0.8rem;margin:0;">Station carburant</p>
+        </div>
+        <div style="background:#f0f4ff;border-radius:10px;padding:12px;text-align:center;border:1px solid #c5d8ff;">
+          <div class="panneau-indic" style="width:52px;height:52px;font-size:14px;font-weight:800;margin:0 auto 8px;">↑</div>
+          <p style="font-weight:700;font-size:0.8rem;margin:0;">Sens unique</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Balises -->
+    <div class="section-card">
+      <h3 style="font-weight:800;color:#1a1a2e;font-size:1.2rem;margin-bottom:8px;">🏁 2e Partie — Les Balises</h3>
+      <p style="color:#555;margin-bottom:16px;line-height:1.7;">Les balises améliorent le confort de conduite et alertent les usagers d'un danger (virage dangereux, limite de chaussée…). Elles sont souvent équipées de <strong>marquages rétro-réfléchissants</strong> pour une visibilité réduite.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;">
+        <div class="balise-card">
+          <div style="background:#e0e0e0;width:14px;height:60px;border-radius:4px;flex-shrink:0;"></div>
+          <div><p style="font-weight:700;font-size:0.85rem;margin:0 0 3px;">J1 — Balisage des virages</p><p style="font-size:0.78rem;color:#666;margin:0;">Poteau blanc/rouge signalant les virages</p></div>
+        </div>
+        <div class="balise-card">
+          <div style="background:linear-gradient(to bottom,#e00,#fff,#e00);width:14px;height:60px;border-radius:4px;flex-shrink:0;"></div>
+          <div><p style="font-weight:700;font-size:0.85rem;margin:0 0 3px;">J1bis — Virages sur routes enneigées</p><p style="font-size:0.78rem;color:#666;margin:0;">Balisage renforcé sur routes fréquemment enneigées</p></div>
+        </div>
+        <div class="balise-card">
+          <div style="background:#1565c0;width:14px;height:60px;border-radius:4px;flex-shrink:0;"></div>
+          <div><p style="font-weight:700;font-size:0.85rem;margin:0 0 3px;">J6 — Délinéateur de chaussée</p><p style="font-size:0.78rem;color:#666;margin:0;">Balise les limites de chaussée sur les côtés de la route</p></div>
+        </div>
+        <div class="balise-card">
+          <div style="font-size:24px;flex-shrink:0;">🏁</div>
+          <div><p style="font-weight:700;font-size:0.85rem;margin:0 0 3px;">J10 — Balise passage à niveau</p><p style="font-size:0.78rem;color:#666;margin:0;">Signalise les passages à niveau sans barrière</p></div>
+        </div>
+        <div class="balise-card">
+          <div style="font-size:24px;flex-shrink:0;">🔺🔺</div>
+          <div><p style="font-weight:700;font-size:0.85rem;margin:0 0 3px;">J14a / J14b — Balises de musoir</p><p style="font-size:0.78rem;color:#666;margin:0;">Signalent la divergence des voies (début d'îlot)</p></div>
+        </div>
+        <div class="balise-card">
+          <div style="font-size:24px;flex-shrink:0;">▶▶▶</div>
+          <div><p style="font-weight:700;font-size:0.85rem;margin:0 0 3px;">Balise de déviation</p><p style="font-size:0.78km;color:#666;margin:0;">Flèches jaunes indiquant la déviation à suivre</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────
+       CHAPITRE 2 : SIGNALISATION HORIZONTALE
+  ───────────────────────────────── -->
+  <section id="chapitre-horizontal" class="mb-16 fade-in">
+    <div class="section-title">
+      <div class="section-num">2</div>
+      <div>
+        <h2 style="font-size:1.9rem;font-weight:800;color:#1a1a2e;margin:0;">Chapitre II — Signalisation Horizontale</h2>
+        <p style="color:#888;margin:4px 0 0;font-size:0.9rem;">Le marquage au sol — lignes et flèches peintes sur la chaussée</p>
+      </div>
+    </div>
+
+    <div class="section-card" style="border-left:5px solid #27ae60;">
+      <h3 style="font-weight:800;color:#1a1a2e;font-size:1.1rem;margin-bottom:8px;">📖 Définition</h3>
+      <p style="color:#555;line-height:1.8;margin:0;">La signalisation horizontale (ou marquage au sol) est l'ensemble des indications <strong>peintes et dessinées directement sur la chaussée</strong>. Elle comprend lignes, flèches et voies spécialisées, et peut être permanente ou temporaire.</p>
+    </div>
+
+    <div class="section-card">
+      <h3 style="font-weight:800;color:#1a1a2e;font-size:1.2rem;margin-bottom:16px;">📏 Les Lignes de Séparation</h3>
+      <div style="display:flex;flex-direction:column;gap:12px;">
+
+        <div class="ligne-card" style="background:#fff0f0;border:1px solid #ffcccc;">
+          <div style="text-align:center;">
+            <div style="background:#333;height:8px;border-radius:2px;margin-bottom:4px;"></div>
+            <div style="background:#333;height:8px;border-radius:2px;"></div>
+            <p style="font-size:0.7rem;color:#888;margin:4px 0 0;">CONTINUE</p>
+          </div>
+          <div>
+            <p style="font-weight:800;color:#cc0000;margin:0 0 4px;">Ligne continue</p>
+            <p style="font-size:0.85rem;color:#555;margin:0;line-height:1.7;">
+              <strong>INFRANCHISSABLE.</strong> Elle délimite les deux sens de circulation. Il est totalement interdit de la franchir ou de la chevaucher, sauf pour doubler un cycliste. Interdit de dépasser le véhicule devant, même très lent, et de changer de direction vers la gauche.
+            </p>
+          </div>
+        </div>
+
+        <div class="ligne-card" style="background:#f0fff4;border:1px solid #a8e6c2;">
+          <div style="text-align:center;">
+            <div style="display:flex;gap:4px;justify-content:center;margin-bottom:4px;">
+              <div style="background:#333;height:8px;width:20px;border-radius:2px;"></div>
+              <div style="background:#333;height:8px;width:20px;border-radius:2px;"></div>
+            </div>
+            <p style="font-size:0.7rem;color:#888;margin:4px 0 0;">DISCONTINUE</p>
+          </div>
+          <div>
+            <p style="font-weight:800;color:#27ae60;margin:0 0 4px;">Ligne discontinue (trait 3m / intervalle 10m)</p>
+            <p style="font-size:0.85rem;color:#555;margin:0;line-height:1.7;">
+              Dépassement et changement de voie <strong>autorisés</strong>. En agglomération : trait 1,5m / intervalle 6,5m. Hors agglomération : trait 3m / intervalle 13m.
+            </p>
+          </div>
+        </div>
+
+        <div class="ligne-card" style="background:#fffde7;border:1px solid #ffe082;">
+          <div style="text-align:center;">
+            <div style="display:flex;gap:2px;justify-content:center;margin-bottom:4px;">
+              <div style="background:#e8b400;height:8px;width:14px;border-radius:2px;"></div>
+              <div style="background:#e8b400;height:8px;width:14px;border-radius:2px;"></div>
+              <div style="background:#e8b400;height:8px;width:14px;border-radius:2px;"></div>
+            </div>
+            <p style="font-size:0.7rem;color:#888;margin:4px 0 0;">DISSUASION</p>
+          </div>
+          <div>
+            <p style="font-weight:800;color:#b7770d;margin:0 0 4px;">Ligne de dissuasion (trait 3m / intervalle 1,33m)</p>
+            <p style="font-size:0.85rem;color:#555;margin:0;line-height:1.7;">
+              Sur routes étroites ou sinueuses. <strong>Déconseille</strong> le dépassement sans l'interdire formellement. Seul le dépassement de véhicules très lents (tracteur, cycle, voiturette) est autorisé.
+            </p>
+          </div>
+        </div>
+
+        <div class="ligne-card" style="background:#f5f0ff;border:1px solid #c5b0e8;">
+          <div style="text-align:center;">
+            <div style="display:flex;gap:2px;justify-content:center;align-items:center;margin-bottom:4px;">
+              <div style="background:#333;height:8px;width:8px;border-radius:1px;transform:rotate(45deg);"></div>
+              <div style="background:#333;height:8px;width:8px;border-radius:1px;transform:rotate(45deg);"></div>
+              <div style="background:#333;height:8px;width:8px;border-radius:1px;transform:rotate(45deg);"></div>
+            </div>
+            <p style="font-size:0.7rem;color:#888;margin:4px 0 0;">AVERTISSEMENT</p>
+          </div>
+          <div>
+            <p style="font-weight:800;color:#6a1b9a;margin:0 0 4px;">Ligne d'avertissement (flèches de rabattement)</p>
+            <p style="font-size:0.85rem;color:#555;margin:0;line-height:1.7;">
+              <strong>3 flèches</strong> avertissent que l'on va rencontrer une ligne continue. Il est possible de <em>terminer</em> un dépassement en cours mais impossible d'en <em>entreprendre</em> un nouveau.
+            </p>
+          </div>
+        </div>
+
+        <div class="ligne-card" style="background:#e8f4fd;border:1px solid #90caf9;">
+          <div style="text-align:center;">
+            <div style="display:flex;gap:2px;justify-content:center;margin-bottom:4px;">
+              <div style="background:#1565c0;height:8px;width:16px;border-radius:2px;"></div>
+              <div style="background:#ccc;height:8px;width:8px;border-radius:2px;"></div>
+              <div style="background:#1565c0;height:8px;width:16px;border-radius:2px;"></div>
+            </div>
+            <p style="font-size:0.7rem;color:#888;margin:4px 0 0;">MIXTE</p>
+          </div>
+          <div>
+            <p style="font-weight:800;color:#1565c0;margin:0 0 4px;">Ligne mixte (continue + discontinue)</p>
+            <p style="font-size:0.85rem;color:#555;margin:0;line-height:1.7;">
+              Deux lignes parallèles : chacune garde sa signification pour son côté. Du <strong>côté discontinu</strong> → dépassement permis. Du <strong>côté continu</strong> → franchissement interdit.
+            </p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Lignes de rive & spéciales -->
+      <div style="margin-top:20px;background:#f8f4ef;border-radius:14px;padding:18px 20px;">
+        <h4 style="font-weight:800;color:#1a1a2e;margin-bottom:10px;">📌 Autres marquages importants</h4>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;font-size:0.85rem;color:#555;">
+          <div><strong style="color:#1a1a2e;">Lignes de rive :</strong> Délimitent la chaussée et l'accotement. Trait 3m, espace 3,5m. Près d'une intersection : 20m, espace 6,5m.</div>
+          <div><strong style="color:#cc0000;">Lignes en zigzag jaunes :</strong> Zone d'arrêt de bus où la circulation est permise mais l'arrêt et le stationnement sont interdits.</div>
+          <div><strong style="color:#1565c0;">Places bleues :</strong> Stationnement limité dans le temps, gratuit et contrôlé par un disque horodateur.</div>
+          <div><strong style="color:#1a1a2e;">Bande d'arrêt d'urgence :</strong> Voie d'extrême droite sur autoroute. Interdit de circuler, s'arrêter ou stationner sauf urgence avérée.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────
+       CHAPITRE 3 : FEUX DU VÉHICULE
+  ───────────────────────────────── -->
+  <section id="chapitre-feux" class="mb-16 fade-in">
+    <div class="section-title">
+      <div class="section-num">3</div>
+      <div>
+        <h2 style="font-size:1.9rem;font-weight:800;color:#1a1a2e;margin:0;">Chapitre III — Les Feux du Véhicule</h2>
+        <p style="color:#888;margin:4px 0 0;font-size:0.9rem;">Savoir quand et comment utiliser ses feux</p>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h3 style="font-weight:800;color:#1a1a2e;font-size:1.15rem;margin-bottom:16px;">💡 Les 5 Feux essentiels</h3>
+
+      <div class="feu-row" style="background:#fff9e6;">
+        <div class="feu-icon" style="background:#f4d03f;">☀️</div>
+        <div>
+          <p style="font-weight:800;color:#b7770d;margin:0 0 4px;">1. Feux de position (veilleuses) — Portée : <span style="background:#f4d03f;padding:2px 8px;border-radius:4px;">vu à 150 m</span></p>
+          <p style="font-size:0.85rem;color:#555;margin:0;line-height:1.7;">Permettent uniquement <strong>d'être vu</strong>, pas de mieux voir. À allumer dès que la luminosité décline légèrement. En ville bien éclairée, ils peuvent suffire. <strong>Il est interdit de circuler sans feux la nuit, même en ville.</strong></p>
+        </div>
+      </div>
+
+      <div class="feu-row" style="background:#e8f0fe;">
+        <div class="feu-icon" style="background:#1565c0;color:white;">🔦</div>
+        <div>
+          <p style="font-weight:800;color:#1565c0;margin:0 0 4px;">2. Feux de croisement (codes) — Portée : <span style="background:#90caf9;padding:2px 8px;border-radius:4px;">voir à 30 m</span></p>
+          <p style="font-size:0.85rem;color:#555;margin:0;line-height:1.7;">Permettent <strong>d'être vu ET de mieux voir la route à 30 m</strong>. Obligatoires la nuit (dans tunnels, agglomérations non éclairées). De jour : pluie, neige, brouillard. Sur chaussée non éclairée : se basculer si un véhicule arrive en sens inverse.</p>
+        </div>
+      </div>
+
+      <div class="feu-row" style="background:#f0f4ff;">
+        <div class="feu-icon" style="background:#283593;color:white;">🌟</div>
+        <div>
+          <p style="font-weight:800;color:#283593;margin:0 0 4px;">3. Feux de route (pleins phares) — Portée : <span style="background:#c5cae9;padding:2px 8px;border-radius:4px;">voir à 100+ m</span></p>
+          <p style="font-size:0.85rem;color:#555;margin:0;line-height:1.7;">Utilisés la nuit sur route <strong>non éclairée sans véhicule en sens inverse</strong>. Très éblouissants : <strong>repasser en feux de croisement dès qu'un véhicule arrive en face</strong>. On peut faire des appels lumineux (feux route + croisement) pour prévenir d'un danger ou signaler l'intention de dépasser.</p>
+        </div>
+      </div>
+
+      <div class="feu-row" style="background:#e8f5e9;">
+        <div class="feu-icon" style="background:#2e7d32;color:white;">🌫️</div>
+        <div>
+          <p style="font-weight:800;color:#2e7d32;margin:0 0 4px;">4. Feux de brouillard avant</p>
+          <p style="font-size:0.85rem;color:#555;margin:0;line-height:1.7;">Complètent les feux de croisement en cas de <strong>forte pluie, brouillard ou neige</strong>. Peuvent aussi être utilisés sur route étroite et sinueuse la nuit. Utilisés à la place ou avec les feux de croisement.</p>
+        </div>
+      </div>
+
+      <div class="feu-row" style="background:#fce4ec;">
+        <div class="feu-icon" style="background:#c62828;color:white;">🔴</div>
+        <div>
+          <p style="font-weight:800;color:#c62828;margin:0 0 4px;">5. Feux de brouillard arrière</p>
+          <p style="font-size:0.85rem;color:#555;margin:0;line-height:1.7;">Très éblouissants. Réservés <strong>exclusivement au brouillard et à la neige</strong>. <strong>JAMAIS sous la pluie</strong> (risque d'éblouissement et d'accidents). Interdits la nuit par temps clair.</p>
+        </div>
+      </div>
+
+      <!-- Tableau récap feux -->
+      <div style="margin-top:20px;overflow-x:auto;">
+        <h4 style="font-weight:800;color:#1a1a2e;margin-bottom:10px;">📊 Tableau d'utilisation des feux</h4>
+        <table class="recap-table" style="width:100%;border-collapse:collapse;border-radius:12px;overflow:hidden;">
+          <thead>
+            <tr>
+              <th style="text-align:left;">Situation</th>
+              <th>F. Position</th>
+              <th>F. Croisement</th>
+              <th>F. Route</th>
+              <th>F.B. Avant</th>
+              <th>F.B. Arrière</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>🏙️ Ville éclairée</td><td style="text-align:center;color:green;">✅ ou</td><td style="text-align:center;color:green;">✅</td><td style="text-align:center;">—</td><td style="text-align:center;">—</td><td style="text-align:center;">—</td></tr>
+            <tr><td>🌑 Ville non éclairée</td><td style="text-align:center;">—</td><td style="text-align:center;color:green;">✅ ou</td><td style="text-align:center;color:green;">✅</td><td style="text-align:center;">—</td><td style="text-align:center;">—</td></tr>
+            <tr><td>🛣️ Chaussée éclairée (hors agglo)</td><td style="text-align:center;">—</td><td style="text-align:center;color:green;">✅</td><td style="text-align:center;">—</td><td style="text-align:center;">—</td><td style="text-align:center;">—</td></tr>
+            <tr><td>🌲 Chaussée non éclairée</td><td style="text-align:center;">—</td><td style="text-align:center;color:green;">✅ ou</td><td style="text-align:center;color:green;">✅</td><td style="text-align:center;color:green;">✅*</td><td style="text-align:center;">—</td></tr>
+            <tr><td>🌧️ Pluie forte</td><td style="text-align:center;">—</td><td style="text-align:center;color:green;">✅</td><td style="text-align:center;">—</td><td style="text-align:center;color:green;">✅**</td><td style="text-align:center;">—</td></tr>
+            <tr><td>❄️ Neige</td><td style="text-align:center;">—</td><td style="text-align:center;color:green;">✅</td><td style="text-align:center;">—</td><td style="text-align:center;color:green;">✅</td><td style="text-align:center;color:green;">✅</td></tr>
+            <tr><td>🌫️ Brouillard</td><td style="text-align:center;">—</td><td style="text-align:center;color:green;">✅</td><td style="text-align:center;">—</td><td style="text-align:center;color:green;">✅</td><td style="text-align:center;color:green;">✅</td></tr>
+          </tbody>
+        </table>
+        <p style="font-size:0.78rem;color:#888;margin-top:8px;">* Route étroite et sinueuse &nbsp;|&nbsp; ** En cas de forte pluie uniquement</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────
+       CHAPITRE 4 : ARRÊT & STATIONNEMENT
+  ───────────────────────────────── -->
+  <section id="chapitre-arret" class="mb-16 fade-in">
+    <div class="section-title">
+      <div class="section-num">4</div>
+      <div>
+        <h2 style="font-size:1.9rem;font-weight:800;color:#1a1a2e;margin:0;">Chapitre IV — L'Arrêt et le Stationnement</h2>
+        <p style="color:#888;margin:4px 0 0;font-size:0.9rem;">Définitions, interdictions et règles à connaître absolument</p>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:16px;">
+      <div class="section-card" style="border-top:4px solid var(--primary);">
+        <h3 style="font-weight:800;color:var(--primary);margin-bottom:10px;">🚗 L'Arrêt</h3>
+        <p style="color:#555;line-height:1.8;font-size:0.9rem;">Immobilisation <strong>momentanée</strong> du véhicule pendant le temps nécessaire pour l'embarquement ou débarquement de personnes ou de choses. Le conducteur reste aux commandes ou à proximité immédiate.</p>
+        <div style="background:#fff5f0;border-radius:8px;padding:10px 14px;margin-top:10px;font-size:0.82rem;color:#c44b00;font-weight:600;">→ Situation VOLONTAIRE et TEMPORAIRE</div>
+      </div>
+      <div class="section-card" style="border-top:4px solid #1565c0;">
+        <h3 style="font-weight:800;color:#1565c0;margin-bottom:10px;">🅿️ Le Stationnement</h3>
+        <p style="color:#555;line-height:1.8;font-size:0.9rem;">Immobilisation du véhicule <strong>au-delà du temps</strong> nécessaire pour l'embarquement ou débarquement de personnes ou de choses. Le conducteur n'est pas forcément présent.</p>
+        <div style="background:#e8f0fe;border-radius:8px;padding:10px 14px;margin-top:10px;font-size:0.82rem;color:#1565c0;font-weight:600;">→ Situation VOLONTAIRE et PROLONGÉE</div>
+      </div>
+      <div class="section-card" style="border-top:4px solid #888;">
+        <h3 style="font-weight:800;color:#555;margin-bottom:10px;">🚦 Véhicule immobilisé</h3>
+        <p style="color:#555;line-height:1.8;font-size:0.9rem;">Véhicule stoppé devant un feu rouge, dans un bouchon ou une file d'attente. Situation <strong>NON VOLONTAIRE</strong> — à distinguer de l'arrêt et du stationnement.</p>
+        <div style="background:#f5f5f5;border-radius:8px;padding:10px 14px;margin-top:10px;font-size:0.82rem;color:#555;font-weight:600;">→ Situation NON VOLONTAIRE</div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h3 style="font-weight:800;color:#cc0000;font-size:1.15rem;margin-bottom:14px;">🚫 Arrêt et stationnement INTERDITS dans ces situations :</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;">
+        <div style="display:flex;align-items:center;gap:10px;background:#fff5f5;border-radius:10px;padding:12px 14px;border:1px solid #ffcccc;">
+          <span style="font-size:20px;">🔄</span><span style="font-size:0.85rem;font-weight:600;color:#444;">Intersection (carrefour)</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:#fff5f5;border-radius:10px;padding:12px 14px;border:1px solid #ffcccc;">
+          <span style="font-size:20px;">↪️</span><span style="font-size:0.85rem;font-weight:600;color:#444;">Virage dangereux</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:#fff5f5;border-radius:10px;padding:12px 14px;border:1px solid #ffcccc;">
+          <span style="font-size:20px;">⛰️</span><span style="font-size:0.85rem;font-weight:600;color:#444;">Sommet de côte</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:#fff5f5;border-radius:10px;padding:12px 14px;border:1px solid #ffcccc;">
+          <span style="font-size:20px;">🚂</span><span style="font-size:0.85rem;font-weight:600;color:#444;">Passage à niveau</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:#fff5f5;border-radius:10px;padding:12px 14px;border:1px solid #ffcccc;">
+          <span style="font-size:20px;">🚶</span><span style="font-size:0.85rem;font-weight:600;color:#444;">Sur les trottoirs</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:#fff5f5;border-radius:10px;padding:12px 14px;border:1px solid #ffcccc;">
+          <span style="font-size:20px;">🦓</span><span style="font-size:0.85rem;font-weight:600;color:#444;">Sur passages piétons</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:#fff5f5;border-radius:10px;padding:12px 14px;border:1px solid #ffcccc;">
+          <span style="font-size:20px;">🚌</span><span style="font-size:0.85rem;font-weight:600;color:#444;">Voies bus/taxis/cycles</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:#fff5f5;border-radius:10px;padding:12px 14px;border:1px solid #ffcccc;">
+          <span style="font-size:20px;">🌉</span><span style="font-size:0.85rem;font-weight:600;color:#444;">Sur les ponts / tunnels</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:#fff5f5;border-radius:10px;padding:12px 14px;border:1px solid #ffcccc;">
+          <span style="font-size:20px;">➖</span><span style="font-size:0.85rem;font-weight:600;color:#444;">À proximité ligne continue</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:#fff5f5;border-radius:10px;padding:12px 14px;border:1px solid #ffcccc;">
+          <span style="font-size:20px;">🆘</span><span style="font-size:0.85rem;font-weight:600;color:#444;">Bandes d'arrêt d'urgence</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:#fff5f5;border-radius:10px;padding:12px 14px;border:1px solid #ffcccc;">
+          <span style="font-size:20px;">🚒</span><span style="font-size:0.85rem;font-weight:600;color:#444;">Bouche à incendie</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px;background:#fff5f5;border-radius:10px;padding:12px 14px;border:1px solid #ffcccc;">
+          <span style="font-size:20px;">🚦</span><span style="font-size:0.85rem;font-weight:600;color:#444;">Masquant signaux/feux</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────
+       CHAPITRE 5 : DÉPASSEMENT
+  ───────────────────────────────── -->
+  <section id="chapitre-depassement" class="mb-16 fade-in">
+    <div class="section-title">
+      <div class="section-num">5</div>
+      <div>
+        <h2 style="font-size:1.9rem;font-weight:800;color:#1a1a2e;margin:0;">Chapitre V — Le Dépassement</h2>
+        <p style="color:#888;margin:4px 0 0;font-size:0.9rem;">Conditions, interdictions et règles d'exécution</p>
+      </div>
+    </div>
+
+    <div class="section-card" style="border-left:5px solid var(--primary);">
+      <h3 style="font-weight:800;color:var(--primary);margin-bottom:8px;">📖 Définition</h3>
+      <p style="color:#555;line-height:1.8;margin:0;">Rouler pendant un instant à côté d'un autre usager de la chaussée à une vitesse <strong>supérieure à la sienne</strong> dans le but de le précéder. Le dépassement s'effectue généralement <strong>par la gauche</strong>.</p>
+      <div style="margin-top:14px;background:#fff5f0;border-radius:10px;padding:12px 16px;font-size:0.85rem;">
+        <p style="font-weight:700;color:#c44b00;margin:0 0 6px;">✅ Exceptions où l'on peut dépasser par la droite :</p>
+        <p style="color:#555;margin:0;">1) Un usager qui veut tourner à gauche avec signalement (clignotant) &nbsp;|&nbsp; 2) Dans un bouchon (file ininterrompue) &nbsp;|&nbsp; 3) Sur voie à 2+ files (autoroute, VDN)</p>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h3 style="font-weight:800;color:#1a1a2e;font-size:1.15rem;margin-bottom:14px;">✅ Les 7 Conditions pour dépasser correctement</h3>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="priority-step" style="background:#f0fff4;border-left-color:#27ae60;">
+          <div style="background:#27ae60;" class="priority-num">1</div>
+          <div><p style="font-weight:800;color:#1a1a2e;margin:0 0 4px;">Bonne visibilité</p><p style="font-size:0.85rem;color:#555;margin:0;">Visibilité suffisante : <strong>500 m minimum</strong> sur route à double sens à 90 km/h. Voir devant ET savoir si rabattement possible.</p></div>
+        </div>
+        <div class="priority-step" style="background:#f0fff4;border-left-color:#27ae60;">
+          <div style="background:#27ae60;" class="priority-num">2</div>
+          <div><p style="font-weight:800;color:#1a1a2e;margin:0 0 4px;">Absence d'interdiction</p><p style="font-size:0.85rem;color:#555;margin:0;">Aucune ligne continue, ligne de dissuasion (si du côté continu), panneau d'interdiction de dépasser, virage, sommet de côte, intersection, passage à niveau…</p></div>
+        </div>
+        <div class="priority-step" style="background:#f0fff4;border-left-color:#27ae60;">
+          <div style="background:#27ae60;" class="priority-num">3</div>
+          <div><p style="font-weight:800;color:#1a1a2e;margin:0 0 4px;">Absence d'obstacles</p><p style="font-size:0.85rem;color:#555;margin:0;">Aucun usager en face. Aucun usager derrière qui dépasse ou s'apprête à dépasser (vérifier les rétroviseurs).</p></div>
+        </div>
+        <div class="priority-step" style="background:#f0fff4;border-left-color:#27ae60;">
+          <div style="background:#27ae60;" class="priority-num">4</div>
+          <div><p style="font-weight:800;color:#1a1a2e;margin:0 0 4px;">Signaler son intention (clignotant)</p><p style="font-size:0.85rem;color:#555;margin:0;">Obligation de signaler tout changement de voie. Activer le clignotant gauche avant de déborder sur la voie opposée.</p></div>
+        </div>
+        <div class="priority-step" style="background:#f0fff4;border-left-color:#27ae60;">
+          <div style="background:#27ae60;" class="priority-num">5</div>
+          <div><p style="font-weight:800;color:#1a1a2e;margin:0 0 4px;">Réserve de vitesse (+20 km/h minimum)</p><p style="font-size:0.85rem;color:#555;margin:0;">L'écart de vitesse entre mon véhicule et celui que je veux doubler doit être d'<strong>au moins +20 km/h</strong>, sans dépasser la limitation.</p></div>
+        </div>
+        <div class="priority-step" style="background:#f0fff4;border-left-color:#27ae60;">
+          <div style="background:#27ae60;" class="priority-num">6</div>
+          <div><p style="font-weight:800;color:#1a1a2e;margin:0 0 4px;">Distance latérale de sécurité</p><p style="font-size:0.85rem;color:#555;margin:0;"><strong>1 m en agglomération</strong> — <strong>1,5 m hors agglomération</strong> entre les véhicules lors du dépassement.</p></div>
+        </div>
+        <div class="priority-step" style="background:#f0fff4;border-left-color:#27ae60;">
+          <div style="background:#27ae60;" class="priority-num">7</div>
+          <div><p style="font-weight:800;color:#1a1a2e;margin:0 0 4px;">Rabattement</p><p style="font-size:0.85rem;color:#555;margin:0;">Tout dépassement se termine par un rabattement. <strong>Signaler, vérifier les rétroviseurs</strong> pour s'assurer d'avoir bien dépassé, puis regagner la voie de droite.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-card">
+      <h3 style="font-weight:800;color:#cc0000;font-size:1.1rem;margin-bottom:14px;">🚫 Dépassement formellement INTERDIT :</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;">
+        <div style="background:#fff5f5;border-radius:10px;padding:12px;font-size:0.84rem;color:#444;border:1px solid #ffcccc;display:flex;align-items:center;gap:8px;"><span>❌</span> Par la droite (sauf exceptions)</div>
+        <div style="background:#fff5f5;border-radius:10px;padding:12px;font-size:0.84rem;color:#444;border:1px solid #ffcccc;display:flex;align-items:center;gap:8px;"><span>❌</span> Sur ligne continue ou ligne de dissuasion (côté continu)</div>
+        <div style="background:#fff5f5;border-radius:10px;padding:12px;font-size:0.84rem;color:#444;border:1px solid #ffcccc;display:flex;align-items:center;gap:8px;"><span>❌</span> Panneau d'interdiction de dépasser</div>
+        <div style="background:#fff5f5;border-radius:10px;padding:12px;font-size:0.84rem;color:#444;border:1px solid #ffcccc;display:flex;align-items:center;gap:8px;"><span>❌</span> Dans une intersection</div>
+        <div style="background:#fff5f5;border-radius:10px;padding:12px;font-size:0.84rem;color:#444;border:1px solid #ffcccc;display:flex;align-items:center;gap:8px;"><span>❌</span> Dans un virage</div>
+        <div style="background:#fff5f5;border-radius:10px;padding:12px;font-size:0.84rem;color:#444;border:1px solid #ffcccc;display:flex;align-items:center;gap:8px;"><span>❌</span> Au sommet d'une côte</div>
+        <div style="background:#fff5f5;border-radius:10px;padding:12px;font-size:0.84rem;color:#444;border:1px solid #ffcccc;display:flex;align-items:center;gap:8px;"><span>❌</span> Au niveau d'un passage à niveau (barrière non levée)</div>
+        <div style="background:#fff5f5;border-radius:10px;padding:12px;font-size:0.84rem;color:#444;border:1px solid #ffcccc;display:flex;align-items:center;gap:8px;"><span>❌</span> Sur passage piéton</div>
+        <div style="background:#fff5f5;border-radius:10px;padding:12px;font-size:0.84rem;color:#444;border:1px solid #ffcccc;display:flex;align-items:center;gap:8px;"><span>❌</span> Sur ponts / dans tunnels (file unique)</div>
+        <div style="background:#fff5f5;border-radius:10px;padding:12px;font-size:0.84rem;color:#444;border:1px solid #ffcccc;display:flex;align-items:center;gap:8px;"><span>❌</span> Sur bande d'arrêt d'urgence</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─────────────────────────────
+       CHAPITRE 6 : PRIORITÉS
+  ───────────────────────────────── -->
+  <section id="chapitre-priorites" class="mb-16 fade-in">
+    <div class="section-title">
+      <div class="section-num">6</div>
+      <div>
+        <h2 style="font-size:1.9rem;font-weight:800;color:#1a1a2e;margin:0;">Chapitre VI — Règles de Priorité</h2>
+        <p style="color:#888;margin:4px 0 0;font-size:0.9rem;">Qui passe en premier ? Comprendre la hiérarchie de priorité</p>
+      </div>
+    </div>
+
+    <!-- Hiérarchie -->
+    <div class="section-card" style="border-left:5px solid var(--primary);">
+      <h3 style="font-weight:800;color:var(--primary);margin-bottom:12px;">⚖️ Hiérarchie des priorités</h3>
+      <p style="color:#555;font-size:0.9rem;margin-bottom:16px;">Les agents priment sur les feux. Les feux priment sur les panneaux.</p>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;">
+        <div style="background:#fdf3e7;border-radius:14px;padding:16px;text-align:center;border:2px solid var(--primary);">
+          <div style="font-size:2rem;margin-bottom:8px;">👮</div>
+          <h4 style="font-weight:800;color:var(--primary);font-size:1rem;margin:0 0 8px;">1. Agents de sécurité</h4>
+          <p style="font-size:0.8rem;color:#555;margin:0;line-height:1.6;">Je passe si l'agent est <strong>de profil</strong>.<br>Je m'arrête si l'agent est <strong>de face ou dos à moi</strong>.</p>
+        </div>
+        <div style="background:#fff5f5;border-radius:14px;padding:16px;text-align:center;border:2px solid #cc0000;">
+          <div style="font-size:2rem;margin-bottom:8px;">🚥</div>
+          <h4 style="font-weight:800;color:#cc0000;font-size:1rem;margin:0 0 8px;">2. Feux tricolores</h4>
+          <p style="font-size:0.8rem;color:#555;margin:0;line-height:1.6;"><span style="color:green;font-weight:800;">VERT</span> → je passe.<br><span style="color:orange;font-weight:800;">ORANGE</span> → je m'arrête.<br><span style="color:red;font-weight:800;">ROUGE</span> → stop.<br><span style="color:orange;font-weight:800;">JAUNE CLIGNOTANT</span> → je ralentis.</p>
+        </div>
+        <div style="background:#e8f0fe;border-radius:14px;padding:16px;text-align:center;border:2px solid #1565c0;">
+          <div style="font-size:2rem;margin-bottom:8px;">🚦</div>
+          <h4 style="font-weight:800;color:#1565c0;font-size:1rem;margin:0 0 8px;">3. Panneaux de priorité</h4>
+          <p style="font-size:0.8rem;color:#555;margin:0;line-height:1.6;">En absence d'agents et de feux, on suit les panneaux : STOP, Cédez le passage, Route prioritaire…</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Règle de priorité à droite -->
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;margin-bottom:16px;">
+      <div class="section-card" style="border-top:4px solid var(--primary);">
+        <div style="font-size:2rem;margin-bottom:10px;">➡️</div>
+        <h3 style="font-weight:800;color:#1a1a2e;margin-bottom:10px;">Priorité à droite</h3>
+        <p style="color:#555;font-size:0.88rem;line-height:1.8;margin-bottom:12px;">À une <strong>intersection sans signalisation</strong>, le véhicule venant de droite est prioritaire. Cette règle s'applique en agglomération par défaut.</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.85rem;"><span style="color:green;">✅</span> Intersections sans panneau en agglomération</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.85rem;"><span style="color:red;">❌</span> Ne s'applique PAS sur route prioritaire (losange jaune)</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.85rem;"><span style="color:red;">❌</span> Ne s'applique PAS quand un panneau STOP ou Cédez le passage est présent</div>
+        </div>
+      </div>
+
+      <div class="section-card" style="border-top:4px solid #1565c0;">
+        <div style="font-size:2rem;margin-bottom:10px;">🔄</div>
+        <h3 style="font-weight:800;color:#1a1a2e;margin-bottom:10px;">Rond-point / Giratoire</h3>
+        <p style="color:#555;font-size:0.88rem;line-height:1.8;margin-bottom:12px;">Dans un giratoire, la priorité appartient aux véhicules <strong>déjà engagés sur l'anneau</strong> (priorité à gauche, à l'entrée).</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.85rem;"><span style="color:green;">✅</span> Cédez le passage à l'entrée du giratoire</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.85rem;"><span style="color:green;">✅</span> Circuler en sens antihoraire</div>
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.85rem;"><span style="color:green;">✅</span> Signaler la sortie avant de quitter</div>
+        </div>
+      </div>
+
+      <div class="section-card" style="border-top:4px solid #cc0000;">
+        <div style="font-size:2rem;margin-bottom:10px;">🚒</div>
+        <h3 style="font-weight:800;color:#1a1a2e;margin-bottom:10px;">Véhicules prioritaires</h3>
+        <p style="color:#555;font-size:0.88rem;line-height:1.8;margin-bottom:12px;">Police, gendarmerie, sapeurs-pompiers, ambulances : <strong>toujours prioritaires</strong> avec sirène + gyrophare. Tout usager doit leur céder le passage.</p>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div style="display:flex;align-items:center;gap:8px;font-size:0.85rem;"><span style="color:red;">❌</span> Les véhicules sortant d'un garage ou parking ne sont PAS prioritaires</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notes importantes -->
+    <div class="section-card" style="background:linear-gradient(135deg,#1a1a2e,#2d2d4e);color:white;">
+      <h3 style="font-weight:800;color:var(--accent);margin-bottom:16px;">📌 Notes essentielles à retenir</h3>
+      <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;font-size:0.85rem;line-height:1.7;">
+        <div style="background:rgba(255,255,255,0.08);border-radius:12px;padding:14px;">🚑 Les véhicules de police, gendarmerie, sapeurs-pompiers et ambulances sont <strong style="color:var(--accent);">TOUJOURS prioritaires</strong>.</div>
+        <div style="background:rgba(255,255,255,0.08);border-radius:12px;padding:14px;">🔒 La <strong style="color:var(--accent);">ceinture de sécurité</strong> est obligatoire pour le conducteur ET le passager avant, de jour comme de nuit.</div>
+        <div style="background:rgba(255,255,255,0.08);border-radius:12px;padding:14px;">🚗 En route à double sens, la voiture doit <strong style="color:var(--accent);">toujours rouler à droite</strong>.</div>
+        <div style="background:rgba(255,255,255,0.08);border-radius:12px;padding:14px;">🤕 En cas d'accident, contacter police ou gendarmerie. <strong style="color:var(--accent);">Ne jamais donner d'eau à un blessé</strong>. Ne jamais passer sans s'arrêter.</div>
+        <div style="background:rgba(255,255,255,0.08);border-radius:12px;padding:14px;">💡 On fait des <strong style="color:var(--accent);">appels lumineux</strong> avec feux de route + croisement pour prévenir d'un danger, avant de dépasser, ou signaler un véhicule venant de face.</div>
+        <div style="background:rgba(255,255,255,0.08);border-radius:12px;padding:14px;">🚦 Un agent de police <strong style="color:var(--accent);">prime sur les feux</strong> et les feux <strong style="color:var(--accent);">priment sur les panneaux</strong>.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <div style="background:linear-gradient(135deg,var(--primary),var(--primary-dark));border-radius:24px;padding:50px 40px;text-align:center;color:white;margin-bottom:20px;">
+    <div style="font-size:3.5rem;margin-bottom:16px;">🎓</div>
+    <h2 style="font-size:2rem;font-weight:900;margin-bottom:10px;letter-spacing:-1px;">Prêt à tester vos connaissances ?</h2>
+    <p style="color:#ffd9bc;font-size:1rem;max-width:480px;margin:0 auto 28px;">Vous avez étudié les 6 chapitres. Passez maintenant votre examen blanc pour évaluer votre niveau !</p>
+    <a href="examen.html" style="background:white;color:var(--primary);padding:16px 36px;border-radius:12px;font-weight:800;font-size:1.05rem;text-decoration:none;display:inline-block;transition:transform 0.2s;" onmouseover="this.style.transform='scale(1.04)'" onmouseout="this.style.transform='scale(1)'">
+      Passer l'Examen Blanc 🚀
+    </a>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer style="background:#1a1a2e;color:white;padding:50px 20px 30px;">
+  <div style="max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:32px;margin-bottom:32px;">
+    <div>
+      <h3 style="font-size:1.4rem;font-weight:800;margin-bottom:10px;">IMANATOU</h3>
+      <p style="color:#aaa;font-size:0.85rem;line-height:1.7;">Auto-École de référence au Sénégal. Permis pour tous, formation de qualité.</p>
+    </div>
+    <div>
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:10px;color:#f4d03f;">Navigation</h3>
+      <ul style="list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:6px;">
+        <li><a href="index.html" style="color:#aaa;text-decoration:none;font-size:0.85rem;">Accueil</a></li>
+        <li><a href="cours.html" style="color:var(--primary);text-decoration:none;font-size:0.85rem;font-weight:600;">Cours</a></li>
+        <li><a href="examen.html" style="color:#aaa;text-decoration:none;font-size:0.85rem;">Examen</a></li>
+        <li><a href="tarifs.html" style="color:#aaa;text-decoration:none;font-size:0.85rem;">Tarifs</a></li>
+        <li><a href="contact.html" style="color:#aaa;text-decoration:none;font-size:0.85rem;">Contact</a></li>
+      </ul>
+    </div>
+    <div>
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:10px;color:#f4d03f;">Contact</h3>
+      <div style="display:flex;flex-direction:column;gap:6px;color:#aaa;font-size:0.85rem;">
+        <span>📞 789 273 256</span>
+        <span>📞 789 623 310</span>
+        <span>📞 771 619 000</span>
+      </div>
+    </div>
+    <div>
+      <h3 style="font-size:1rem;font-weight:700;margin-bottom:10px;color:#f4d03f;">Agences</h3>
+      <div style="display:flex;flex-direction:column;gap:6px;color:#aaa;font-size:0.85rem;">
+        <span>📍 Patte d'oie</span>
+        <span>📍 Keur Massar</span>
+        <span>📍 Mbour</span>
+        <span>📍 Foire</span>
+      </div>
+    </div>
+  </div>
+  <div style="border-top:1px solid rgba(255,255,255,0.1);padding-top:20px;text-align:center;color:#666;font-size:0.8rem;">
+    <p style="margin:0 0 4px;">© 2026 IMANATOU Auto-École. Tous droits réservés.</p>
+    <p style="margin:0;">Site web réalisé par <strong style="color:#aaa;">SAS PRO</strong></p>
+  </div>
+</footer>
+
+<script>
+  // PDF fallback detection
+  const iframe = document.getElementById('pdfViewer');
+  if (iframe) {
+    iframe.addEventListener('error', () => {
+      iframe.style.display = 'none';
+      document.getElementById('pdfFallback').style.display = 'block';
+    });
+    // Si l'iframe reste vide après 4s (mobile), afficher fallback
+    setTimeout(() => {
+      try {
+        if (iframe.contentDocument && iframe.contentDocument.body && iframe.contentDocument.body.innerHTML === '') {
+          iframe.style.display = 'none';
+          document.getElementById('pdfFallback').style.display = 'block';
+        }
+      } catch(e) {}
+    }, 4000);
+  }
+
+  const CODE_ACCES = "IMANATOU2026";
+  const SESSION_KEY = "imanatou_acces";
+
+  window.addEventListener('load', () => {
+    if (sessionStorage.getItem(SESSION_KEY) === "ok") {
+      document.getElementById('loginOverlay').style.display = 'none';
+    }
+  });
+
+  function verifierCode() {
+    const input = document.getElementById('codeInput').value.trim();
+    const errorDiv = document.getElementById('loginError');
+    const inputField = document.getElementById('codeInput');
+    if (input === CODE_ACCES) {
+      sessionStorage.setItem(SESSION_KEY, "ok");
+      const overlay = document.getElementById('loginOverlay');
+      overlay.style.transition = 'opacity 0.5s';
+      overlay.style.opacity = '0';
+      setTimeout(() => overlay.style.display = 'none', 500);
+    } else {
+      errorDiv.style.display = 'block';
+      inputField.classList.add('shake');
+      inputField.style.borderColor = '#cc0000';
+      inputField.value = '';
+      setTimeout(() => {
+        inputField.classList.remove('shake');
+        inputField.style.borderColor = '';
+      }, 600);
+    }
+  }
+
+  function seDeconnecter() {
+    sessionStorage.removeItem(SESSION_KEY);
+    location.reload();
+  }
+
+  function allerChapitre(id) {
+    document.querySelectorAll('.chapitre-btn').forEach(btn => btn.classList.remove('active'));
+    document.getElementById('btn-' + id).classList.add('active');
+    const el = document.getElementById('chapitre-' + id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  // Highlight active chapter on scroll
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const id = e.target.id.replace('chapitre-', '');
+        document.querySelectorAll('.chapitre-btn').forEach(btn => btn.classList.remove('active'));
+        const btn = document.getElementById('btn-' + id);
+        if (btn) btn.classList.add('active');
+      }
+    });
+  }, { threshold: 0.3 });
+
+  ['panneaux','horizontal','feux','arret','depassement','priorites'].forEach(id => {
+    const el = document.getElementById('chapitre-' + id);
+    if (el) observer.observe(el);
+  });
+</script>
+</body>
+</html>

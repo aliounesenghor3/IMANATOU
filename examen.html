@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Examen Blanc - IMANATOU Auto-École</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&family=Barlow+Condensed:wght@500;600;700;800;900&display=swap" rel="stylesheet"/>
+<style>
+:root{--bg:#09090f;--surface:#13131c;--surface2:#1b1b27;--border:#252535;--text:#eeeef6;--muted:#7070a0;--green:#22c55e;--red:#ef4444;--yellow:#eab308;--blue:#3b82f6;--r:13px;}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{font-family:'Outfit',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+
+/* ──── LOGIN OVERLAY ──── */
+#loginOverlay {
+  position: fixed; inset: 0;
+  background: rgba(10,10,20,0.92);
+  backdrop-filter: blur(12px);
+  z-index: 9999;
+  display: flex; align-items: center; justify-content: center;
+}
+@keyframes fadeInUp { from{opacity:0;transform:translateY(30px)} to{opacity:1;transform:translateY(0)} }
+@keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-8px)} 40%,80%{transform:translateX(8px)} }
+.fade-in { animation: fadeInUp 0.5s ease both; }
+.shake { animation: shake 0.4s ease; }
+
+/* ══ HEADER ══ */
+.hdr{position:sticky;top:0;z-index:300;background:rgba(9,9,15,.9);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);height:58px;display:flex;align-items:center;padding:0 22px;gap:12px;}
+.hdr-logo{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,#f97316,#ef4444);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:.9rem;color:#fff;flex-shrink:0;}
+.hdr-name{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1rem;letter-spacing:.4px;}
+.hdr-sub{font-size:.67rem;color:var(--muted);text-transform:uppercase;letter-spacing:1.2px;}
+.hdr-sp{flex:1;}
+.hdr-score{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:5px 13px;font-size:.79rem;color:var(--muted);display:none;align-items:center;gap:5px;}
+.hdr-score span{color:var(--text);font-weight:700;}
+.hdr-score.on{display:flex;}
+.btn-back{background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:8px;font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .15s;display:none;align-items:center;gap:5px;}
+.btn-back:hover{color:var(--text);border-color:#505080;}
+.btn-back.on{display:flex;}
+.btn-logout{background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:8px;font-family:'Outfit',sans-serif;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;}
+.btn-logout:hover{color:var(--text);border-color:#505080;}
+
+/* ══ HOME ══ */
+#home{padding:0 18px 80px;}
+.home-hero{max-width:860px;margin:0 auto;padding:50px 0 44px;text-align:center;}
+.tag{display:inline-flex;align-items:center;gap:6px;background:rgba(249,115,22,.1);border:1px solid rgba(249,115,22,.22);border-radius:30px;padding:5px 14px;font-size:.7rem;font-weight:700;color:#f97316;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:16px;}
+.home-hero h1{font-family:'Barlow Condensed',sans-serif;font-size:clamp(2.2rem,6vw,3.6rem);font-weight:900;line-height:1;letter-spacing:.3px;background:linear-gradient(160deg,#fff 20%,#888);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:12px;}
+.home-hero p{color:var(--muted);font-size:.9rem;max-width:480px;margin:0 auto 40px;}
+.counters{display:flex;justify-content:center;gap:32px;flex-wrap:wrap;margin-bottom:50px;}
+.counter strong{display:block;font-family:'Barlow Condensed',sans-serif;font-size:2.2rem;font-weight:900;color:#f97316;line-height:1;}
+.counter span{font-size:.72rem;color:var(--muted);}
+.sec-lbl{max-width:860px;margin:0 auto 16px;font-family:'Barlow Condensed',sans-serif;font-size:.85rem;font-weight:700;color:var(--muted);letter-spacing:1.5px;text-transform:uppercase;}
+.grid{max-width:860px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px;}
+
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px 18px;cursor:pointer;position:relative;overflow:hidden;transition:transform .18s,border-color .2s,box-shadow .2s;}
+.card-bg{position:absolute;inset:0;background:var(--cd,rgba(255,255,255,.04));opacity:0;transition:opacity .2s;}
+.card:hover{transform:translateY(-4px);border-color:var(--c,#555);box-shadow:0 10px 30px rgba(0,0,0,.5);}
+.card:hover .card-bg{opacity:1;}
+.card.coming{opacity:.38;cursor:default;}
+.card.coming:hover{transform:none;border-color:var(--border);box-shadow:none;}
+.card.coming:hover .card-bg{opacity:0;}
+.card-icon{width:44px;height:44px;border-radius:10px;background:var(--cd,rgba(255,255,255,.07));border:1px solid var(--c,#444);display:flex;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1.25rem;color:var(--c,#aaa);margin-bottom:12px;position:relative;z-index:1;}
+.card-name{font-family:'Barlow Condensed',sans-serif;font-weight:800;font-size:1.1rem;position:relative;z-index:1;}
+.card-info{font-size:.72rem;color:var(--muted);margin-top:3px;position:relative;z-index:1;}
+.card-arrow{position:absolute;right:14px;bottom:17px;color:var(--c,#888);font-size:1rem;opacity:0;transition:opacity .18s,transform .18s;z-index:1;}
+.card:hover .card-arrow{opacity:1;transform:translateX(3px);}
+.badge-soon{position:absolute;top:12px;right:12px;z-index:2;font-size:.6rem;background:var(--surface2);border:1px solid var(--border);color:var(--muted);padding:2px 7px;border-radius:20px;letter-spacing:.5px;}
+
+/* ══ EXAM ══ */
+#exam{display:none;padding:0 18px 80px;}
+.exam-banner{margin:0 -18px 28px;padding:28px 22px 22px;border-bottom:1px solid var(--border);position:relative;overflow:hidden;}
+.exam-banner::before{content:attr(data-lbl);position:absolute;right:-8px;top:-12px;font-family:'Barlow Condensed',sans-serif;font-size:150px;font-weight:900;color:rgba(255,255,255,.022);line-height:1;user-select:none;pointer-events:none;}
+.exam-inner{max-width:860px;margin:0 auto;position:relative;}
+.exam-pill{display:inline-flex;align-items:center;gap:5px;border-radius:20px;padding:3px 12px;font-size:.7rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;margin-bottom:9px;background:var(--cd,rgba(255,255,255,.07));border:1px solid var(--c,#555);color:var(--c,#aaa);}
+.exam-banner h2{font-family:'Barlow Condensed',sans-serif;font-size:clamp(1.4rem,4vw,2rem);font-weight:900;line-height:1.1;margin-bottom:4px;}
+.exam-banner p{color:var(--muted);font-size:.82rem;}
+.exam-note{margin-top:7px;font-size:.79rem;font-weight:600;color:var(--c,#f97316);}
+.pbar-wrap{margin-top:16px;background:var(--surface2);border-radius:50px;height:5px;overflow:hidden;}
+.pbar{height:100%;border-radius:50px;background:var(--c,#f97316);transition:width .35s;}
+.pbar-lbls{display:flex;justify-content:space-between;font-size:.7rem;color:var(--muted);margin-top:4px;}
+
+/* question cards */
+.qwrap{max-width:860px;margin:0 auto;}
+.qcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);margin-bottom:14px;overflow:hidden;transition:border-color .2s;}
+.qcard.answered{border-color:color-mix(in srgb,var(--c,#f97316) 35%,transparent);}
+.qcard-hd{display:flex;align-items:center;gap:11px;padding:12px 17px;border-bottom:1px solid var(--border);background:var(--surface2);}
+.qn{min-width:32px;height:32px;background:var(--cd,rgba(255,255,255,.07));border:1px solid var(--c,#555);border-radius:7px;font-family:'Barlow Condensed',sans-serif;font-weight:900;font-size:1rem;color:var(--c,#aaa);display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0;}
+.qn.done{background:rgba(34,197,94,.12)!important;border-color:rgba(34,197,94,.35)!important;color:#22c55e!important;}
+.qtxt{font-weight:600;font-size:.86rem;line-height:1.4;flex:1;}
+.qimg{padding:12px 17px 0;}
+.qimg img{width:100%;border-radius:8px;border:1px solid var(--border);display:block;}
+.qimg-ph{width:100%;height:150px;border-radius:8px;border:1px dashed var(--border);background:var(--surface2);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.77rem;gap:7px;}
+.qopts{padding:11px 17px 15px;display:flex;flex-direction:column;gap:6px;}
+.opt{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--border);border-radius:7px;cursor:pointer;transition:background .12s,border-color .12s;}
+.opt:hover{background:var(--surface2);border-color:#353555;}
+.opt input{display:none;}
+.obox{width:18px;height:18px;min-width:18px;border:2px solid var(--border);border-radius:4px;display:flex;align-items:center;justify-content:center;transition:all .12s;}
+.odot{width:8px;height:8px;border-radius:2px;background:#fff;opacity:0;transition:opacity .12s;}
+.opt:has(input:checked) .obox{border-color:var(--c,#f97316);background:var(--c,#f97316);}
+.opt:has(input:checked) .odot{opacity:1;}
+.opt:has(input:checked){border-color:color-mix(in srgb,var(--c,#f97316) 45%,transparent);background:var(--cd,rgba(255,255,255,.05));}
+.oltr{font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:.86rem;color:var(--muted);min-width:14px;}
+.otxt{font-size:.84rem;line-height:1.4;flex:1;}
+.opt.COR{border-color:var(--green)!important;background:rgba(34,197,94,.09)!important;}
+.opt.COR .obox{border-color:var(--green)!important;background:var(--green)!important;}
+.opt.ERR{border-color:var(--red)!important;background:rgba(239,68,68,.09)!important;}
+.opt.ERR .obox{border-color:var(--red)!important;background:var(--red)!important;}
+.opt.MIS{border-color:rgba(234,179,8,.5)!important;background:rgba(234,179,8,.06)!important;}
+.opt.MIS .obox{border-color:var(--yellow)!important;}
+.bdg{font-size:.66rem;font-weight:700;padding:2px 7px;border-radius:4px;margin-left:auto;white-space:nowrap;}
+.bdg-ok{background:rgba(34,197,94,.12);color:var(--green);}
+.bdg-no{background:rgba(239,68,68,.12);color:var(--red);}
+.qexp{margin:0 17px 13px;padding:10px 12px;border-radius:7px;background:var(--surface2);border-left:3px solid var(--blue);font-size:.79rem;line-height:1.6;color:var(--muted);display:none;}
+.qexp strong{color:var(--text);}
+
+/* submit / results */
+.submit-area{max-width:860px;margin:8px auto 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:26px;text-align:center;}
+.submit-area h3{font-family:'Barlow Condensed',sans-serif;font-size:1.2rem;font-weight:800;margin-bottom:5px;}
+.submit-area p{color:var(--muted);font-size:.83rem;margin-bottom:16px;}
+.warn-box{display:none;background:rgba(234,179,8,.07);border:1px solid rgba(234,179,8,.25);border-radius:7px;padding:9px 13px;font-size:.8rem;color:var(--yellow);text-align:left;margin-bottom:13px;}
+.btn-submit{border:none;padding:12px 34px;border-radius:10px;font-family:'Outfit',sans-serif;font-weight:700;font-size:.92rem;cursor:pointer;background:var(--c,#f97316);color:#fff;display:inline-flex;align-items:center;gap:7px;transition:filter .15s,transform .1s;}
+.btn-submit:hover{filter:brightness(1.15);transform:translateY(-1px);}
+.btn-reset{border:1px solid var(--border);padding:10px 22px;border-radius:10px;font-family:'Outfit',sans-serif;font-weight:600;font-size:.85rem;cursor:pointer;background:transparent;color:var(--muted);margin-left:9px;transition:all .15s;}
+.btn-reset:hover{border-color:var(--c,#f97316);color:var(--c,#f97316);}
+
+#results{display:none;max-width:860px;margin:16px auto 0;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:30px 24px;text-align:center;}
+.res-circle{width:110px;height:110px;border-radius:50%;margin:0 auto 18px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Barlow Condensed',sans-serif;font-weight:900;}
+.res-big{font-size:2.4rem;line-height:1;}
+.res-denom{font-size:.82rem;font-weight:500;color:var(--muted);}
+.rpass{background:radial-gradient(circle,rgba(34,197,94,.14) 0%,transparent 70%);border:3px solid var(--green);color:var(--green);}
+.rnear{background:radial-gradient(circle,rgba(234,179,8,.14) 0%,transparent 70%);border:3px solid var(--yellow);color:var(--yellow);}
+.rfail{background:radial-gradient(circle,rgba(239,68,68,.14) 0%,transparent 70%);border:3px solid var(--red);color:var(--red);}
+.res-verdict{font-family:'Barlow Condensed',sans-serif;font-size:1.5rem;font-weight:800;margin-bottom:5px;}
+.res-sub{color:var(--muted);font-size:.85rem;margin-bottom:22px;}
+.res-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:22px;}
+.rstat{background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:13px;}
+.rstat-v{font-family:'Barlow Condensed',sans-serif;font-size:1.7rem;font-weight:900;}
+.rstat-l{font-size:.72rem;color:var(--muted);margin-top:2px;}
+
+@media(max-width:540px){.grid{grid-template-columns:repeat(2,1fr);}.res-stats{gap:7px;}.hdr{padding:0 14px;}#home,#exam{padding:0 12px 60px;}}
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════
+     OVERLAY DE CONNEXION
+══════════════════════════════════ -->
+<div id="loginOverlay">
+  <div style="background:white;border-radius:28px;padding:2.5rem;max-width:420px;width:90%;text-align:center;">
+    <div style="background:linear-gradient(135deg,#f97316,#ef4444);width:72px;height:72px;border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 1.5rem;font-size:2rem;">🔐</div>
+    <h2 style="font-size:1.8rem;font-weight:800;color:#1a1a2e;margin-bottom:6px;">Espace Candidats</h2>
+    <p style="color:#888;margin-bottom:1.5rem;font-size:0.9rem;">Entrez votre code d'accès pour accéder aux examens blancs</p>
+    <div id="loginError" style="display:none;background:#fff0f0;border:2px solid #ffcccc;border-radius:12px;padding:12px;margin-bottom:1rem;color:#c0392b;font-weight:600;">❌ Code incorrect. Veuillez réessayer.</div>
+    <input type="password" id="codeInput" placeholder="Code d'accès..."
+      style="width:100%;border:2px solid #eee;border-radius:12px;padding:14px;font-size:1.1rem;text-align:center;letter-spacing:4px;outline:none;font-family:inherit;transition:border 0.2s;"
+      onkeydown="if(event.key==='Enter') verifierCode()"
+      onfocus="this.style.borderColor='#f97316'" onblur="this.style.borderColor='#eee'"/>
+    <button onclick="verifierCode()"
+      style="margin-top:14px;width:100%;background:linear-gradient(135deg,#f97316,#ef4444);color:white;padding:14px;border:none;border-radius:12px;font-size:1rem;font-weight:700;cursor:pointer;font-family:inherit;transition:opacity 0.2s;"
+      onmouseover="this.style.opacity='0.9'" onmouseout="this.style.opacity='1'">
+      Accéder aux Examens 🚀
+    </button>
+    <p style="margin-top:1rem;color:#aaa;font-size:0.82rem;">Pas encore inscrit ? <a href="contact.html" style="color:#f97316;font-weight:600;">Inscrivez-vous ici</a></p>
+  </div>
+</div>
+
+<header class="hdr">
+  <div class="hdr-logo">IM</div>
+  <div>
+    <div class="hdr-name">IMANATOU Auto-École</div>
+    <div class="hdr-sub">Évaluation Théorique</div>
+  </div>
+  <div class="hdr-sp"></div>
+  <div class="hdr-score" id="hdrScore">Répondues&nbsp;: <span id="hdrCount">0</span>/25</div>
+  <button class="btn-back" id="btnBack" onclick="goHome()">← Séries</button>
+  <button class="btn-logout" onclick="seDeconnecter()">🔓 Déconnexion</button>
+</header>
+
+<!-- ══ HOME ══ -->
+<div id="home">
+  <div class="home-hero">
+    <div class="tag">🚗 République du Sénégal · Ministère des Transports</div>
+    <h1>Examen du Permis<br>de Conduire</h1>
+    <p>Choisissez une série pour démarrer votre auto-évaluation. Répondez aux 25 questions puis consultez la correction détaillée.</p>
+    <div class="counters">
+      <div class="counter"><strong>12</strong><span>Séries</span></div>
+      <div class="counter"><strong>300</strong><span>Questions</span></div>
+      <div class="counter"><strong>25</strong><span>Q. par série</span></div>
+    </div>
+  </div>
+  <div class="sec-lbl">📋 Choisissez votre série</div>
+  <div class="grid" id="seriesGrid"></div>
+</div>
+
+<!-- ══ EXAM ══ -->
+<div id="exam">
+  <div class="exam-banner" id="examBanner" data-lbl="">
+    <div class="exam-inner">
+      <div class="exam-pill" id="examPill">Série</div>
+      <h2 id="examTitle">Examen du Permis de Conduire</h2>
+      <p>République du Sénégal · Ministère des Transports · DTTMF</p>
+      <p class="exam-note">☑️ Cochez toutes les bonnes réponses — plusieurs réponses possibles par question</p>
+      <div class="pbar-wrap"><div class="pbar" id="pbar"></div></div>
+      <div class="pbar-lbls"><span id="pbarLbl">0 répondue</span><span id="pbarPct">0%</span></div>
+    </div>
+  </div>
+  <div class="qwrap" id="qwrap"></div>
+  <div class="submit-area" id="submitArea">
+    <h3>Prêt à corriger ?</h3>
+    <p>Validez pour voir vos résultats et les explications détaillées.</p>
+    <div class="warn-box" id="warnBox">⚠️ <span id="warnTxt"></span> question(s) sans réponse. Vous pouvez quand même valider.</div>
+    <div>
+      <button class="btn-submit" id="btnSubmit" onclick="corriger()">✅ Corriger</button>
+      <button class="btn-reset" onclick="resetExam()">↺ Recommencer</button>
+    </div>
+  </div>
+  <div id="results">
+    <div class="res-circle" id="resCircle"><div class="res-big" id="resBig">—</div><div class="res-denom">/25</div></div>
+    <div class="res-verdict" id="resVerdict"></div>
+    <div class="res-sub" id="resSub"></div>
+    <div class="res-stats">
+      <div class="rstat"><div class="rstat-v" style="color:var(--green)" id="rOk">0</div><div class="rstat-l">✅ Correctes</div></div>
+      <div class="rstat"><div class="rstat-v" style="color:var(--red)" id="rErr">0</div><div class="rstat-l">❌ Incorrectes</div></div>
+      <div class="rstat"><div class="rstat-v" style="color:var(--yellow)" id="rSkip">0</div><div class="rstat-l">⬜ Non répondues</div></div>
+    </div>
+    <button class="btn-submit" onclick="resetExam()">🔄 Réessayer</button>
+    <button class="btn-reset" onclick="goHome()">← Choisir une autre série</button>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════
+   LOGIN SYSTEM
+══════════════════════════════ */
+const CODE_ACCES = "IMANATOU2026";
+const SESSION_KEY = "imanatou_examen_acces";
+
+window.addEventListener('load', () => {
+  if (sessionStorage.getItem(SESSION_KEY) === "ok") {
+    document.getElementById('loginOverlay').style.display = 'none';
+  }
+});
+
+function verifierCode() {
+  const input = document.getElementById('codeInput').value.trim();
+  const errorDiv = document.getElementById('loginError');
+  const inputField = document.getElementById('codeInput');
+  if (input === CODE_ACCES) {
+    sessionStorage.setItem(SESSION_KEY, "ok");
+    const overlay = document.getElementById('loginOverlay');
+    overlay.style.transition = 'opacity 0.5s';
+    overlay.style.opacity = '0';
+    setTimeout(() => overlay.style.display = 'none', 500);
+  } else {
+    errorDiv.style.display = 'block';
+    inputField.classList.add('shake');
+    inputField.style.borderColor = '#cc0000';
+    inputField.value = '';
+    setTimeout(() => {
+      inputField.classList.remove('shake');
+      inputField.style.borderColor = '';
+    }, 600);
+  }
+}
+
+function seDeconnecter() {
+  sessionStorage.removeItem(SESSION_KEY);
+  location.reload();
+}
+
+/* ══════════════════════════════
+   PALETTE
+══════════════════════════════ */
+const PAL = {
+  B1: {c:'#f97316', cd:'rgba(249,115,22,.12)'},
+  B2: {c:'#a855f7', cd:'rgba(168,85,247,.12)'},
+  B3: {c:'#06b6d4', cd:'rgba(6,182,212,.12)'},
+  B4: {c:'#22c55e', cd:'rgba(34,197,94,.12)'},
+  B5: {c:'#f43f5e', cd:'rgba(244,63,94,.12)'},
+  B6: {c:'#eab308', cd:'rgba(234,179,8,.12)'},
+  B7: {c:'#3b82f6', cd:'rgba(59,130,246,.12)'},
+  B8: {c:'#ec4899', cd:'rgba(236,72,153,.12)'},
+  B9: {c:'#14b8a6', cd:'rgba(20,184,166,.12)'},
+  B10:{c:'#8b5cf6', cd:'rgba(139,92,246,.12)'},
+  B11:{c:'#fb923c', cd:'rgba(251,146,60,.12)'},
+  B12:{c:'#10b981', cd:'rgba(16,185,129,.12)'},
+};
+
+function setVars(el, key){
+  el.style.setProperty('--c', PAL[key].c);
+  el.style.setProperty('--cd', PAL[key].cd);
+}
+
+/* ══════════════════════════════
+   BUILD SERIES GRID
+══════════════════════════════ */
+const SERIES_META = [
+  {k:'B1', info:'Signalisation & priorités', avail:true},
+  {k:'B2', info:'Signaux & règles de base',  avail:true},
+  {k:'B3', info:'25 questions',  avail:false},
+  {k:'B4', info:'25 questions',  avail:false},
+  {k:'B5', info:'25 questions',  avail:false},
+  {k:'B6', info:'25 questions',  avail:false},
+  {k:'B7', info:'25 questions',  avail:false},
+  {k:'B8', info:'25 questions',  avail:false},
+  {k:'B9', info:'25 questions',  avail:false},
+  {k:'B10',info:'25 questions',  avail:false},
+  {k:'B11',info:'25 questions',  avail:false},
+  {k:'B12',info:'25 questions',  avail:false},
+];
+
+(function buildGrid(){
+  const g = document.getElementById('seriesGrid');
+  SERIES_META.forEach(m => {
+    const div = document.createElement('div');
+    div.className = 'card' + (m.avail ? '' : ' coming');
+    div.style.setProperty('--c', PAL[m.k].c);
+    div.style.setProperty('--cd', PAL[m.k].cd);
+    if (m.avail) div.onclick = () => loadSerie(m.k);
+    div.innerHTML = `
+      <div class="card-bg"></div>
+      <div class="card-icon">${m.k}</div>
+      <div class="card-name">Série ${m.k}</div>
+      <div class="card-info">${m.avail ? m.info : '25 questions'}</div>
+      ${m.avail ? '<div class="card-arrow">→</div>' : '<div class="badge-soon">Bientôt</div>'}`;
+    g.appendChild(div);
+  });
+})();
+
+/* ══════════════════════════════
+   QUESTIONS DATA
+══════════════════════════════ */
+const SERIES = {
+
+B1:{imgDir:'imgb1', questions:[
+  {q:"Pour aller tout droit devant un panneau STOP :", img:"Q1.jpeg",
+   opts:["Je m'arrête au niveau du signal","Je m'arrête au niveau de la bande blanche","Je passerai avant les voitures venant de gauche — OUI","Je passerai avant les voitures venant de gauche — NON"],
+   ans:["B","D"], exp:"<strong>B et D.</strong> Au STOP on s'arrête à la bande blanche (ou au panneau). Après l'arrêt, on cède le passage à tous les véhicules, y compris ceux venant de gauche."},
+  {q:"Devant un panneau limitation à 60 km/h, je peux rouler :", img:"Q2.jpeg",
+   opts:["À 50 km/h — OUI","À 50 km/h — NON","À 70 km/h — OUI","À 70 km/h — NON"],
+   ans:["A","D"], exp:"<strong>A et D.</strong> 60 km/h est la vitesse maximale. 50 km/h est autorisé. 70 km/h est interdit."},
+  {q:"En voyant le panneau « Passage Protégé », je ralentis :", img:"Q3.jpeg",
+   opts:["OUI","NON"],
+   ans:["B"], exp:"<strong>NON.</strong> Le losange jaune signifie que vous êtes sur une route prioritaire. Vous n'avez pas à ralentir."},
+  {q:"Derrière la voiture bleue, avec un panneau interdiction de stationner :", img:"Q4.jpeg",
+   opts:["Je peux stationner — OUI","Je peux stationner — NON","Je peux m'arrêter — OUI","Je peux m'arrêter — NON"],
+   ans:["B","C"], exp:"<strong>B et C.</strong> Stationnement interdit, mais l'arrêt momentané reste autorisé."},
+  {q:"À 150 m d'un passage à niveau, si le feu clignote :", img:"Q5.jpeg",
+   opts:["Je passerai au ralenti","Je m'arrêterai"],
+   ans:["B"], exp:"<strong>Je m'arrêterai.</strong> Feux clignotants = train en approche. Arrêt obligatoire."},
+  {q:"Derrière un véhicule dont la portière est ouverte, je dépasse :", img:"Q6.jpeg",
+   opts:["OUI","NON"],
+   ans:["A"], exp:"<strong>OUI.</strong> On peut dépasser si la visibilité est suffisante et en respectant la distance latérale de sécurité."},
+  {q:"Sur une voie réservée aux cycles (panneau bleu), je peux rouler :", img:"Q7.jpeg",
+   opts:["OUI","NON"],
+   ans:["B"], exp:"<strong>NON.</strong> La piste cyclable obligatoire est réservée exclusivement aux cycles."},
+  {q:"Devant le panneau « Virages sur 1 km », le premier virage sera :", img:"Q8.jpeg",
+   opts:["À droite","À gauche"],
+   ans:["B"], exp:"<strong>À gauche.</strong> La flèche supérieure du panneau virages successifs indique le sens du premier virage."},
+  {q:"Sur autoroute, les signaux en chevrons rouges/blancs indiquent :", img:"Q9.jpeg",
+   opts:["Une déviation de la circulation — OUI","Une déviation de la circulation — NON","Un virage dangereux à gauche — OUI","Un virage dangereux à gauche — NON"],
+   ans:["A","D"], exp:"<strong>A et D.</strong> Les chevrons de chantier signalent une déviation. Ce ne sont pas des panneaux de virage."},
+  {q:"Un camion devant, un véhicule dans le rétroviseur — je dépasse :", img:"Q10.jpeg",
+   opts:["OUI","NON"],
+   ans:["B"], exp:"<strong>NON.</strong> Un véhicule visible dans le rétroviseur gauche. Dépasser est dangereux et interdit."},
+  {q:"Pour dépasser ce cycliste hors agglomération, je m'écarte au minimum de :", img:"Q11.jpeg",
+   opts:["0,50 mètre","1,00 mètre","1,50 mètre"],
+   ans:["C"], exp:"<strong>1,50 m.</strong> Distance latérale minimale hors agglomération lors du dépassement d'un cycliste."},
+  {q:"Le panneau de direction (flèches) visible sur la route annonce :", img:"Q12.jpeg",
+   opts:["Une entrée d'autoroute — OUI","Une entrée d'autoroute — NON","Un carrefour routier — OUI","Un carrefour routier — NON"],
+   ans:["B","C"], exp:"<strong>B et C.</strong> Un panneau de direction à plusieurs flèches indique un carrefour routier."},
+  {q:"De nuit, dans une agglomération bien éclairée, je peux rouler :", img:"Q13.jpeg",
+   opts:["En feux de croisement — OUI","En feux de croisement — NON","En feux de route — OUI","En feux de route — NON"],
+   ans:["A","D"], exp:"<strong>A et D.</strong> Feux de croisement obligatoires en agglomération la nuit. Feux de route interdits (éblouissement)."},
+  {q:"En présence du panneau « Passage Protégé », à la prochaine intersection :", img:"Q14.jpeg",
+   opts:["Je passerai avant les voitures venant de droite — OUI","Je passerai avant les voitures venant de droite — NON","Je passerai avant les voitures venant de gauche — OUI","Je passerai avant les voitures venant de gauche — NON"],
+   ans:["A","C"], exp:"<strong>A et C.</strong> Sur une route prioritaire, vous êtes prioritaire sur tous les véhicules des intersections."},
+  {q:"En voyant le panneau « Chaussée glissante », je ralentis :", img:"Q15.jpeg",
+   opts:["OUI","NON"],
+   ans:["A"], exp:"<strong>OUI.</strong> Ce panneau de danger impose de ralentir et d'adapter sa conduite."},
+  {q:"En virage avec un camion devant moi, je dépasse :", img:"Q16.jpeg",
+   opts:["OUI","NON"],
+   ans:["B"], exp:"<strong>NON.</strong> Dépassement interdit dans un virage (visibilité insuffisante + camion masque la route)."},
+  {q:"Sur un passage piéton avec hachures au sol, je peux m'arrêter :", img:"Q17.jpeg",
+   opts:["OUI","NON"],
+   ans:["B"], exp:"<strong>NON.</strong> Interdit de s'arrêter ou stationner sur un passage piéton et à moins de 5 m avant."},
+  {q:"Le panneau bleu autoroute avec panneau sens interdit indique :", img:"Q18.jpeg",
+   opts:["L'entrée d'une autoroute","La sortie d'une autoroute"],
+   ans:["A"], exp:"<strong>L'entrée d'une autoroute.</strong> Le sens interdit empêche d'entrer à contresens par la sortie."},
+  {q:"En voyant les panneaux « feux » et « passage piéton », je vais rencontrer des feux :", img:"Q19.jpeg",
+   opts:["À 150 mètres","À 50 mètres"],
+   ans:["A"], exp:"<strong>À 150 mètres.</strong> Hors agglomération, les panneaux de danger sont placés à 150 m."},
+  {q:"Sur cette route en S sans marquage central, je suis bien placé :", img:"Q20.jpeg",
+   opts:["OUI","NON"],
+   ans:["B"], exp:"<strong>NON.</strong> Sans marquage, il faut serrer à droite. Sur route en S étroite, se positionner au bord droit."},
+  {q:"Hors agglomération, ma ceinture doit être bouclée de jour comme de nuit :", img:"Q21.png",
+   opts:["OUI","NON"],
+   ans:["A"], exp:"<strong>OUI.</strong> Ceinture obligatoire pour tous, de jour comme de nuit, partout, sans exception."},
+  {q:"Lorsqu'il y a un blessé sur la route, je dois prévenir en premier :", img:"Q22.jpeg",
+   opts:["Une pharmacie","La police ou la gendarmerie"],
+   ans:["B"], exp:"<strong>La police ou la gendarmerie.</strong> Alerter en priorité la police/gendarmerie et les secours médicaux."},
+  {q:"Entre des lignes bleues, le disque de stationnement est obligatoire :", img:"Q23.jpeg",
+   opts:["OUI","NON"],
+   ans:["A"], exp:"<strong>OUI.</strong> Les lignes bleues indiquent une zone à durée limitée. Le disque est obligatoire."},
+  {q:"Dans cette rue à double sens, je suis bien placé pour tourner à gauche :", img:"Q24.jpeg",
+   opts:["OUI","NON"],
+   ans:["B"], exp:"<strong>NON.</strong> Pour tourner à gauche, se positionner le plus à gauche possible, clignotant activé."},
+  {q:"À cette intersection, je passe avant la voiture blanche (venant de droite) :", img:"Q25.jpeg",
+   opts:["OUI","NON"],
+   ans:["B"], exp:"<strong>NON.</strong> Priorité à droite — la voiture blanche est prioritaire."},
+]},
+
+B2:{imgDir:'imgb2', questions:[
+  {q:"Ce signal indique :", img:"Q1.jpeg",
+   opts:["Une route prioritaire — OUI","Une route prioritaire — NON","Une interdiction de stationner — OUI","Une interdiction de stationner — NON"],
+   ans:["A","D"], exp:"<strong>A et D.</strong> Le losange jaune/orange est le panneau « route prioritaire ». Il ne concerne pas le stationnement."},
+  {q:"Pour aller tout droit, devant un panneau STOP :", img:"Q2.jpeg",
+   opts:["Je m'arrête au niveau du signal","Je m'arrête au niveau de la bande blanche","Je passerai avant les voitures venant de gauche — OUI","Je passerai avant les voitures venant de gauche — NON"],
+   ans:["B","D"], exp:"<strong>B et D.</strong> Arrêt obligatoire à la bande blanche. On cède le passage à tous, y compris ceux venant de gauche."},
+  {q:"Devant le triangle « Cédez le passage » avec un panneau STOP à 50 m :", img:"Q3.jpeg",
+   opts:["Je m'arrête au niveau du signal — OUI","Je m'arrête au niveau du signal — NON","Je passerai avant les voitures venant de gauche — OUI","Je passerai avant les voitures venant de gauche — NON"],
+   ans:["B","D"], exp:"<strong>B et D.</strong> Le « Cédez le passage » n'oblige pas à l'arrêt complet, mais on cède à tous les véhicules."},
+  {q:"Cette balise annonce :", img:"Q4.jpeg",
+   opts:["Un virage","Un passage à niveau"],
+   ans:["B"], exp:"<strong>Un passage à niveau.</strong> La balise blanche à bande rouge oblique signale un passage à niveau."},
+  {q:"Ce signal (panneau rond rouge 3,75) indique :", img:"Q5.jpeg",
+   opts:["Une hauteur limitée — OUI","Une hauteur limitée — NON","Une largeur limitée — OUI","Une largeur limitée — NON"],
+   ans:["A","D"], exp:"<strong>A et D.</strong> Ce panneau rond sous une voûte représente une limitation de hauteur, pas de largeur."},
+  {q:"Sur cette voie avec un camion qui entre sur l'autoroute :", img:"Q6.jpeg",
+   opts:["Je reste sur cette voie","Je me rabats à droite"],
+   ans:["B"], exp:"<strong>Je me rabats à droite.</strong> Pour faciliter l'insertion du camion, je me rabats ou ralentis."},
+  {q:"Par temps de brouillard, je peux rouler :", img:"Q7.jpeg",
+   opts:["En feux de croisement — OUI","En feux de croisement — NON","En feux de route — OUI","En feux de route — NON"],
+   ans:["A","D"], exp:"<strong>A et D.</strong> Feux de croisement obligatoires par brouillard. Les feux de route forment un mur lumineux, interdits."},
+  {q:"À ce carrefour avec feux verts, pour tourner à droite :", img:"Q8.jpeg",
+   opts:["Je m'arrête","Je passe"],
+   ans:["B"], exp:"<strong>Je passe.</strong> Le feu est vert. En tournant à droite, je cède le passage aux piétons et cyclistes."},
+  {q:"Pour tourner à gauche (voiture blanche à droite, voiture rouge en face) :", img:"Q9.jpeg",
+   opts:["Je passe avant la voiture blanche — OUI","Je passe avant la voiture blanche — NON","Je passe avant la voiture rouge — OUI","Je passe avant la voiture rouge — NON"],
+   ans:["B","D"], exp:"<strong>B et D.</strong> Voiture blanche = priorité à droite. Voiture rouge = je dois la laisser passer pour tourner à gauche."},
+  {q:"Dans cette rue avec flèche au sol, je suis bien placé pour aller tout droit :", img:"Q10.jpeg",
+   opts:["OUI","NON"],
+   ans:["B"], exp:"<strong>NON.</strong> La flèche au sol indique la direction affectée à cette voie. Si elle ne pointe pas tout droit, ce n'est pas la bonne voie."},
+  {q:"Sur cette route (ligne blanche continue), je dépasse :", img:"Q11.jpeg",
+   opts:["OUI","NON"],
+   ans:["B"], exp:"<strong>NON.</strong> La ligne blanche continue interdit formellement tout dépassement."},
+  {q:"Avec ces panneaux (interdiction dépasser + klaxon) :", img:"Q12.jpeg",
+   opts:["Je peux dépasser — OUI","Je peux dépasser — NON","Je peux klaxonner — OUI","Je peux klaxonner — NON"],
+   ans:["B","D"], exp:"<strong>B et D.</strong> Le panneau interdit à la fois le dépassement et le klaxon."},
+  {q:"Pour aller tout droit — je passe avant la voiture blanche (venant de droite) :", img:"Q13.jpeg",
+   opts:["OUI","NON"],
+   ans:["B"], exp:"<strong>NON.</strong> La voiture blanche vient de droite. Priorité à droite — je dois la laisser passer."},
+  {q:"Ce véhicule de Police a annoncé son approche — Je passe avant lui :", img:"Q14.jpeg",
+   opts:["OUI","NON"],
+   ans:["B"], exp:"<strong>NON.</strong> Un véhicule de police avec avertisseurs a la priorité absolue. Je lui cède le passage."},
+  {q:"Sur ce pont (panneaux 16T et 10 km/h), la vitesse est limitée :", img:"Q15.jpeg",
+   opts:["Pour tous les véhicules","Seulement pour les véhicules de plus de 16 tonnes"],
+   ans:["A"], exp:"<strong>Pour tous les véhicules.</strong> La limitation de vitesse s'applique à tous sans exception."},
+  {q:"Sur autoroute, je roule à la même vitesse que cette voiture — je suis bien placé :", img:"Q16.jpeg",
+   opts:["OUI","NON"],
+   ans:["B"], exp:"<strong>NON.</strong> Distance de sécurité insuffisante. Sur autoroute, minimum 2 secondes d'intervalle."},
+  {q:"En tournant à droite à la prochaine intersection — je serai sur une route prioritaire :", img:"Q17.jpeg",
+   opts:["OUI","NON"],
+   ans:["B"], exp:"<strong>NON.</strong> La route prioritaire continue tout droit. En tournant à droite, on rejoint une voie secondaire."},
+  {q:"De nuit, dans une ville bien éclairée, je peux rouler :", img:"Q18.jpeg",
+   opts:["Sans feux — OUI","Sans feux — NON","En feux de croisement — OUI","En feux de croisement — NON"],
+   ans:["B","C"], exp:"<strong>B et C.</strong> Feux de croisement obligatoires même en agglomération éclairée. Rouler sans feux est interdit."},
+  {q:"Sur cette route (voiture bleue devant, rétro dégagé), je dépasse :", img:"Q19.jpeg",
+   opts:["OUI","NON"],
+   ans:["A"], exp:"<strong>OUI.</strong> Route dégagée, rétroviseur libre. Le dépassement est autorisé dans ces conditions."},
+  {q:"Après ce panneau « 60 km/h » — ma vitesse sera limitée à 60 km/h :", img:"Q20.jpeg",
+   opts:["OUI","NON"],
+   ans:["A"], exp:"<strong>OUI.</strong> La limitation s'applique immédiatement après le panneau."},
+  {q:"Pour dépasser de nuit en campagne, je fais des appels de feux :", img:null,
+   opts:["Feux de croisement / feux de route","Feux de croisement / feux de position"],
+   ans:["A"], exp:"<strong>Feux de croisement / feux de route.</strong> On alterne ces deux types pour signaler un dépassement la nuit."},
+  {q:"En ville, la nuit, je dois mettre ma ceinture de sécurité :", img:null,
+   opts:["OUI","NON"],
+   ans:["A"], exp:"<strong>OUI.</strong> Ceinture obligatoire en toutes circonstances, pour tous."},
+  {q:"En voyant ce panneau (enfants qui traversent) :", img:"Q23.jpeg",
+   opts:["Je vais rencontrer un endroit fréquenté par des enfants — OUI","Je vais rencontrer un endroit fréquenté par des enfants — NON","Je ralentis — OUI","Je ralentis — NON"],
+   ans:["A","C"], exp:"<strong>A et C.</strong> Ce panneau signale un endroit fréquenté par des enfants. Ralentir obligatoire."},
+  {q:"Le long du trottoir :", img:"Q24.jpeg",
+   opts:["Je peux m'arrêter — OUI","Je peux m'arrêter — NON","Je peux stationner — OUI","Je peux stationner — NON"],
+   ans:["A","D"], exp:"<strong>A et D.</strong> L'arrêt momentané est autorisé le long d'un trottoir, mais le stationnement est interdit ici."},
+  {q:"Derrière la voiture bleue (panneau interdiction de stationner visible) :", img:"Q25.jpeg",
+   opts:["Je peux stationner — OUI","Je peux stationner — NON","Je peux m'arrêter — OUI","Je peux m'arrêter — NON"],
+   ans:["B","C"], exp:"<strong>B et C.</strong> Stationnement interdit, arrêt momentané autorisé."},
+]},
+
+};
+
+/* ══════════════════════════════
+   APP STATE
+══════════════════════════════ */
+let currentKey = null;
+let corrected = false;
+
+/* ══════════════════════════════
+   LOAD SERIE
+══════════════════════════════ */
+function loadSerie(key){
+  if(!SERIES[key]) return;
+  currentKey = key;
+  corrected = false;
+  const data = SERIES[key];
+
+  // set color vars on exam elements
+  ['examBanner','submitArea','results','exam'].forEach(id=>{
+    setVars(document.getElementById(id), key);
+  });
+  // also set on btn-submit
+  document.querySelectorAll('.btn-submit').forEach(b=>setVars(b,key));
+
+  document.getElementById('examBanner').setAttribute('data-lbl', key);
+  document.getElementById('examPill').textContent = '📋 Série '+key+' — Livret d\'interrogation orale';
+  document.getElementById('examTitle').textContent = 'Examen du Permis de Conduire — Série '+key;
+
+  // Build questions
+  const wrap = document.getElementById('qwrap');
+  wrap.innerHTML = '';
+  const L = ['A','B','C','D','E'];
+
+  data.questions.forEach((q,i)=>{
+    const idx=i+1;
+    const delay = Math.min(i*0.035, 0.35);
+    let imgHTML='';
+    if(q.img){
+      imgHTML=`<div class="qimg">
+        <img src="${data.imgDir}/${q.img}" alt="Q${idx}"
+          onerror="this.style.display='none';this.nextElementSibling.style.display='flex'"/>
+        <div class="qimg-ph" style="display:none">📷 Image Q${idx}</div>
+      </div>`;
+    }
+    const optsHTML = q.opts.map((o,j)=>`
+      <label class="opt" data-q="${idx}" data-val="${L[j]}">
+        <input type="checkbox" name="q${idx}[]" value="${L[j]}"/>
+        <div class="obox"><div class="odot"></div></div>
+        <span class="oltr">${L[j]}</span>
+        <span class="otxt">${o}</span>
+      </label>`).join('');
+
+    const div=document.createElement('div');
+    div.className='qcard';
+    div.id='qcard-'+idx;
+    div.style.animationDelay=delay+'s';
+    div.style.opacity='0';
+    div.style.animation=`fadeUp 0.32s ease ${delay}s both`;
+    div.innerHTML=`
+      <div class="qcard-hd">
+        <div class="qn" id="qn-${idx}">${idx}</div>
+        <div class="qtxt">${q.q}</div>
+      </div>
+      ${imgHTML}
+      <div class="qopts">${optsHTML}</div>
+      <div class="qexp" id="exp-${idx}">💡 ${q.exp}</div>`;
+    wrap.appendChild(div);
+  });
+
+  // inject CSS animation keyframe once
+  if(!document.getElementById('kf-style')){
+    const s=document.createElement('style');
+    s.id='kf-style';
+    s.textContent='@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}';
+    document.head.appendChild(s);
+  }
+
+  wrap.querySelectorAll('input[type="checkbox"]').forEach(inp=>inp.addEventListener('change',updateProgress));
+
+  document.getElementById('submitArea').style.display='block';
+  document.getElementById('results').style.display='none';
+  document.getElementById('warnBox').style.display='none';
+  document.getElementById('resCircle').className='res-circle';
+  updateProgress();
+
+  document.getElementById('home').style.display='none';
+  document.getElementById('exam').style.display='block';
+  document.getElementById('btnBack').classList.add('on');
+  document.getElementById('hdrScore').classList.add('on');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ══════════════════════════════
+   PROGRESS
+══════════════════════════════ */
+function updateProgress(){
+  let ans=0;
+  for(let i=1;i<=25;i++){
+    const has=document.querySelectorAll(`input[name="q${i}[]"]:checked`).length>0;
+    if(has) ans++;
+    const qn=document.getElementById('qn-'+i);
+    const qc=document.getElementById('qcard-'+i);
+    if(qn) qn.classList.toggle('done',has);
+    if(qc) qc.classList.toggle('answered',has);
+  }
+  document.getElementById('hdrCount').textContent=ans;
+  const p=Math.round(ans/25*100);
+  document.getElementById('pbar').style.width=p+'%';
+  document.getElementById('pbarLbl').textContent=ans+' question'+(ans>1?'s':'')+' répondue'+(ans>1?'s':'');
+  document.getElementById('pbarPct').textContent=p+'%';
+}
+
+/* ══════════════════════════════
+   CORRIGER
+══════════════════════════════ */
+function corriger(){
+  if(corrected) return;
+  corrected=true;
+  const data=SERIES[currentKey];
+  let ok=0,err=0,skip=0;
+
+  data.questions.forEach((q,i)=>{
+    const idx=i+1;
+    const correct=q.ans;
+    const checked=Array.from(document.querySelectorAll(`input[name="q${idx}[]"]:checked`)).map(cb=>cb.value);
+    const labels=document.querySelectorAll(`[data-q="${idx}"]`);
+    document.querySelectorAll(`input[name="q${idx}[]"]`).forEach(inp=>inp.disabled=true);
+
+    if(checked.length===0){
+      skip++;
+      labels.forEach(lbl=>{
+        if(correct.includes(lbl.dataset.val)){
+          lbl.classList.add('MIS');
+          lbl.querySelector('.otxt').insertAdjacentHTML('afterend','<span class="bdg bdg-ok">Bonne réponse</span>');
+        }
+      });
+    } else {
+      const allRight=correct.every(v=>checked.includes(v))&&checked.every(v=>correct.includes(v));
+      if(allRight){
+        ok++;
+        labels.forEach(lbl=>{if(checked.includes(lbl.dataset.val)) lbl.classList.add('COR');});
+      } else {
+        err++;
+        labels.forEach(lbl=>{
+          const v=lbl.dataset.val;
+          if(checked.includes(v)&&!correct.includes(v)){lbl.classList.add('ERR');lbl.querySelector('.otxt').insertAdjacentHTML('afterend','<span class="bdg bdg-no">Mauvais</span>');}
+          if(correct.includes(v)&&!checked.includes(v)){lbl.classList.add('MIS');lbl.querySelector('.otxt').insertAdjacentHTML('afterend','<span class="bdg bdg-ok">Bonne réponse</span>');}
+          if(checked.includes(v)&&correct.includes(v)) lbl.classList.add('COR');
+        });
+      }
+    }
+    document.getElementById('exp-'+idx).style.display='block';
+  });
+
+  document.getElementById('submitArea').style.display='none';
+  const res=document.getElementById('results');
+  res.style.display='block';
+  document.getElementById('rOk').textContent=ok;
+  document.getElementById('rErr').textContent=err;
+  document.getElementById('rSkip').textContent=skip;
+  document.getElementById('resBig').textContent=ok;
+
+  const pct=Math.round(ok/25*100);
+  const circle=document.getElementById('resCircle');
+  if(ok>=20){circle.classList.add('rpass');document.getElementById('resVerdict').textContent='🎉 Excellent ! Série réussie';document.getElementById('resSub').textContent=`${ok}/25 — ${pct}% de bonnes réponses.`;}
+  else if(ok>=15){circle.classList.add('rnear');document.getElementById('resVerdict').textContent='📚 Bien — Quelques révisions nécessaires';document.getElementById('resSub').textContent=`${ok}/25 — ${pct}% — Retravailler les questions ratées.`;}
+  else{circle.classList.add('rfail');document.getElementById('resVerdict').textContent='❌ À revoir — Relisez le cours';document.getElementById('resSub').textContent=`${ok}/25 — ${pct}% — Consultez le cours avant de réessayer.`;}
+  setTimeout(()=>res.scrollIntoView({behavior:'smooth',block:'start'}),200);
+}
+
+/* ══════════════════════════════
+   RESET / HOME
+══════════════════════════════ */
+function resetExam(){
+  corrected=false;
+  document.querySelectorAll('#exam input[type="checkbox"]').forEach(inp=>{inp.checked=false;inp.disabled=false;});
+  document.querySelectorAll('#exam .opt').forEach(o=>{o.classList.remove('COR','ERR','MIS');o.querySelectorAll('.bdg').forEach(b=>b.remove());});
+  document.querySelectorAll('#exam .qexp').forEach(e=>e.style.display='none');
+  document.getElementById('submitArea').style.display='block';
+  document.getElementById('results').style.display='none';
+  document.getElementById('warnBox').style.display='none';
+  document.getElementById('resCircle').className='res-circle';
+  updateProgress();
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function goHome(){
+  document.getElementById('home').style.display='block';
+  document.getElementById('exam').style.display='none';
+  document.getElementById('btnBack').classList.remove('on');
+  document.getElementById('hdrScore').classList.remove('on');
+  currentKey=null; corrected=false;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+document.getElementById('btnSubmit').addEventListener('click',()=>{
+  if(corrected) return;
+  let miss=0;
+  for(let i=1;i<=25;i++) if(!document.querySelector(`input[name="q${i}[]"]:checked`)) miss++;
+  const wb=document.getElementById('warnBox');
+  if(miss>0){document.getElementById('warnTxt').textContent=miss;wb.style.display='block';}
+  else wb.style.display='none';
+});
+</script>
+</body>
+</html>
